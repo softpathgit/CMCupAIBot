@@ -379,8 +379,8 @@
 </div>
 
 <script>
-    // Same-site PHP proxy; it forwards messages to the Python bot.
-    const CHAT_API_URL = '/public/chat.php';
+    // Python FastAPI bot endpoint (local uvicorn: uvicorn api.main:app --port 8000).
+    const CHAT_API_URL = 'http://127.0.0.1:8000/chat'; // <-- change the bot API URL here
 
     // Per-website service menu settings. The same Python bot serves several websites,
     // so each site hides the services it doesn't need and adds its own here.
@@ -553,14 +553,17 @@
             .replace(/"/g, "&quot;")
             .replace(/'/g, "&#039;");
 
+        // Convert #### text to a centered subtitle line (Khelo Telangana welcome: 8th Edition | dates)
+        formatted = formatted.replace(/^#### (.*)\n*/gm, '<div style="margin: 0 0 4px; text-align: center; font-size: 14px; font-weight: 600; line-height: 1.3;">$1</div>');
+
         // Convert ### text to Heading 3
         formatted = formatted.replace(/^### (.*$)/gm, '<h3 style="margin: 5px 0; font-size: 16px; font-weight: 700;">$1</h3>');
 
         // Convert ## text to Heading 2
         formatted = formatted.replace(/^## (.*$)/gm, '<h2 style="margin: 6px 0; font-size: 17px; font-weight: 700;">$1</h2>');
 
-        // Convert # text to Heading 1
-        formatted = formatted.replace(/^# (.*$)/gm, '<h1 style="margin: 8px 0; font-size: 18px; font-weight: 700;">$1</h1>');
+        // Convert # text to Heading 1 (centered, used for the Khelo Telangana title)
+        formatted = formatted.replace(/^# (.*)\n*/gm, '<h1 style="margin: 0; font-size: 18px; font-weight: 700; text-align: center; line-height: 1.3;">$1</h1>');
 
         // Convert **text** to Extra Bold (font-weight: 800)
         formatted = formatted.replace(/\*\*(.*?)\*\*/g, '<strong style="font-weight: 800;">$1</strong>');

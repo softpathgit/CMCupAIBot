@@ -166,6 +166,9 @@ SCHEDULE = {
     "tabletennis":   [(13, 17, None)],
 }
 
+TITLE = ("Khelo Telangana", "ఖేలో తెలంగాణ", "खेलो तेलंगाना")
+SUBTITLE = ("8th Edition | 11-22 December 2026", "8వ ఎడిషన్ | 11-22 డిసెంబర్ 2026", "8वां संस्करण | 11-22 दिसंबर 2026")
+
 BOT_NAME = ("Your Khelo Telangana Sports Mithra",
             "మీ ఖేలో తెలంగాణ స్పోర్ట్స్ మిత్ర",
             "आपका खेलो तेलंगाना स्पोर्ट्स मित्र")
@@ -289,7 +292,8 @@ MAIN_MENU_ITEMS = (
 
 def main_menu(i):
     ask = ("Please select an option:", "దయచేసి ఒక ఎంపికను ఎంచుకోండి:", "कृपया एक विकल्प चुनें:")[i]
-    return {"text": f"🏅 **{BOT_NAME[i]}** 👋\n\n{ask}",
+    # "# " = centered title, "#### " = centered subtitle on the website (chatbot-Khelo.php / chatbot-cmcup.php)
+    return {"text": f"# {TITLE[i]}\n#### {SUBTITLE[i]}\n{ask}",
             "buttons": [{"name": names[i], "value": value} for value, names in MAIN_MENU_ITEMS]}
 
 
@@ -495,6 +499,19 @@ def find_sport(query):
     return fz[0] if fz else None
 
 
+def find_all_sports(query):
+    """Every sport named in the question, in the order they appear ("boxing and wrestling")."""
+    q = _norm(query)
+    found = []
+    for alias, key in _ALIAS_INDEX:  # longest first
+        if alias and alias in q:
+            pos = q.index(alias)
+            q = q.replace(alias, "\0" * len(alias))  # blank it so "tennis" can't match inside "table tennis"
+            if key not in [k for _, k in found]:
+                found.append((pos, key))
+    return [k for _, k in sorted(found)]
+
+
 def _fuzzy_sport(query, with_alias=False):
     """Typo-tolerant match ("Basketbl", "wrestlng", "baskt ball"): a word (or two joined words) of
     5+ letters, same first letter as the sport, at least 85% similar. Otherwise None."""
@@ -522,14 +539,49 @@ def ki_is_khelo_query(query):
     return any(k in q for k in ("khelo", "kiyg", "ఖేలో", "खेलो"))
 
 
-def ki_sport_answer(query, lang="en"):
-    """Venue, district, start date, end date, number of days (2026) + Google Maps for a sport."""
-    key = find_sport(query)
+# Direct answer line for sport questions ("Is basketball included?", "Where will boxing take place?",
+# "When is hockey?"), shown above the sport card.
+_LEAD_KW = (
+    ("included", ("include", "part of", "is there", "are there", "available", "played", "conducted",
+                  "చేర్చ", "ఉందా", "ఉన్నాయా", "ఉంటుందా", "శామిల్", "शामिल", "है क्या", "होगा क्या")),
+    ("where", ("where", "venue", "host", "held", "take place", "location", "place", "stadium",
+               "ఎక్కడ", "వేదిక", "స్టేడియం", "कहाँ", "कहां", "स्थान", "स्टेडियम")),
+    ("when", ("when", "date", "schedule", "start", "begin", "end", "days", "duration", "how long",
+              "ఎప్పుడు", "తేదీ", "షెడ్యూల్", "రోజులు", "कब", "तारीख", "कार्यक्रम", "दिन")),
+)
+_LEAD_TEXT = {
+    "included": ("✅ Yes. **{s}** is included and will be held at **{v}, {d}**.",
+                 "✅ అవును. **{s}** ఉంది; **{v}, {d}**లో జరుగుతుంది.",
+                 "✅ हाँ। **{s}** शामिल है और **{v}, {d}** में आयोजित होगा।"),
+    "where": ("📍 **{s}** will be held at **{v}, {d}**.",
+              "📍 **{s}** పోటీలు **{v}, {d}**లో జరుగుతాయి.",
+              "📍 **{s}** की प्रतियोगिता **{v}, {d}** में होगी।"),
+    "when": ("🗓️ **{s}**: {t}, at {v}.",
+             "🗓️ **{s}**: {t}, {v}లో.",
+             "🗓️ **{s}**: {t}, {v} में।"),
+}
+
+
+def sport_lead(query, key, i):
+    """One-sentence answer to the question asked about a sport, or "" if it is just the sport name."""
+    q = (query or "").lower()
+    n, venue, d, km = _venue_of(key)
+    for kind, words in _LEAD_KW:
+        if any((_re.search(r"(?<![a-z])" + _re.escape(w), q) if w.isascii() else w in q) for w in words):
+            return _LEAD_TEXT[kind][i].format(s=SPORTS[key][i], v=_vn(n, i), d=DISTRICTS[d][i], t=_dates(key, i))
+    return ""
+
+
+def ki_sport_answer(query, lang="en", key=None):
+    """Direct answer to the question (if any), then the sport card: venue, district, start date,
+    end date, number of days (2026) + Google Maps."""
+    key = key or find_sport(query)
     if not key:
         return None
     i = _lang_index(lang)
     n, venue, d, km = _venue_of(key)
-    lines = [f"🏅 **{SPORTS[key][i]}** – {L['head'][i]}", "",
+    lead = sport_lead(query, key, i)
+    lines = ([lead, ""] if lead else []) + [f"🏅 **{SPORTS[key][i]}** – {L['head'][i]}", "",
              f"🏟️ **{L['venue'][i]}:** {_vn(n, i)}",
              f"📍 **{L['district'][i]}:** {DISTRICTS[d][i]}"]
     if km:
@@ -662,7 +714,14 @@ def ki_free_answer(query, lang="en", khelo_context=False):
         faq = faq_answer(query, i, has_sport=bool(find_sport(query)),
                          has_menu_intent=find_menu_intent(query) is not None)
         if faq:
-            return {"text": faq, "buttons": [{"name": L["back"][i], "value": "bot_kheloindia"}]}
+            from bots.kiyg_faq import faq_more
+            more = faq_more(query, has_sport=bool(find_sport(query)),
+                            has_menu_intent=find_menu_intent(query) is not None)
+            buttons = [{"name": L["back"][i], "value": "bot_kheloindia"}]
+            if more:
+                label = {"ki_1": L["venues"][i], "ki_2": L["disc"][i], "ki_3": L["sched"][i]}.get(more, L["back"][i])
+                buttons.insert(0, {"name": label, "value": more})
+            return {"text": faq, "buttons": buttons}
     elif FIRST_DAY <= day <= LAST_DAY and not find_sport(query):
         # "Which competitions start / end on 12 December?"
         from bots.kiyg_faq import START, _hit, _norm as _fnorm
@@ -702,7 +761,8 @@ def ki_free_answer(query, lang="en", khelo_context=False):
         return {"text": L["pick_venue"][i], "buttons": buttons}
     key = find_sport(query)
     if key:
-        return {"text": ki_sport_answer(SPORTS[key][0], lang),
+        keys = find_all_sports(query) or [key]
+        return {"text": "\n\n———\n\n".join(ki_sport_answer(query, lang, k) for k in keys),
                 "buttons": [{"name": L["back"][i], "value": "ki_2"}]}
     # General questions about a whole menu -> the same list the button shows
     intent = find_menu_intent(query)

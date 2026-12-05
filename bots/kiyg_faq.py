@@ -29,7 +29,7 @@ ROLE = ("role", "responsib", "duty", "duties", "job", "work", "పాత్ర",
 SATG = ("satg", "sports authority", "స్పోర్ట్స్ అథారిటీ", "క్రీడా ప్రాధికార", "स्पोर्ट्स अथॉरिटी", "खेल प्राधिकरण")
 MINISTER = ("minister", "మంత్రి", "मंत्री")
 SPORT_WORD = ("discipline", "sport", "game", "క్రీడ", "ఆట", "విభాగ", "खेल", "विधा", "स्पर्धा")
-VENUE_WORD = ("venue", "stadium", "ground", "వేదిక", "స్టేడియం", "स्थान", "स्टेडियम", "मैदान")
+VENUE_WORD = ("venue", "stadium", "ground", "వేదిక", "స్టేడియం", "स्थान", "स्थल", "स्टेडियम", "मैदान")
 
 # ---------------------------------------------------------------- questions and answers
 # id, keyword groups, (English, Telugu, Hindi), options
@@ -42,13 +42,13 @@ def _add(fid, groups, en, te, hi, **opts):
 
 # --- Opening / closing ceremonies
 _add("opening", [("opening", "inaugur", "ప్రారంభోత్సవ", "ప్రారంభ వేడుక", "उद्घाटन")],
-     "🎉 **Opening Ceremony**\n📅 11 December 2026\n🏟️ LB Stadium, Hyderabad",
-     "🎉 **ప్రారంభోత్సవం**\n📅 11 డిసెంబర్ 2026\n🏟️ LB స్టేడియం, హైదరాబాద్",
-     "🎉 **उद्घाटन समारोह**\n📅 11 दिसंबर 2026\n🏟️ LB स्टेडियम, हैदराबाद")
+     "🎉 The **Opening Ceremony** will take place on **11 December 2026** at **LB Stadium, Hyderabad**.",
+     "🎉 **ప్రారంభోత్సవం** **11 డిసెంబర్ 2026**న **LB స్టేడియం, హైదరాబాద్**లో జరుగుతుంది.",
+     "🎉 **उद्घाटन समारोह** **11 दिसंबर 2026** को **LB स्टेडियम, हैदराबाद** में होगा।")
 _add("closing", [("closing", "ముగింపు", "समापन")],
-     "🏁 **Closing Ceremony**\n📅 22 December 2026\n🏟️ Gachibowli Stadium, Rangareddy",
-     "🏁 **ముగింపు వేడుక**\n📅 22 డిసెంబర్ 2026\n🏟️ గచ్చిబౌలి స్టేడియం, రంగారెడ్డి",
-     "🏁 **समापन समारोह**\n📅 22 दिसंबर 2026\n🏟️ गाचीबौली स्टेडियम, रंगारेड्डी")
+     "🏁 The **Closing Ceremony** will take place on **22 December 2026** at **Gachibowli Stadium, Rangareddy**.",
+     "🏁 **ముగింపు వేడుక** **22 డిసెంబర్ 2026**న **గచ్చిబౌలి స్టేడియం, రంగారెడ్డి**లో జరుగుతుంది.",
+     "🏁 **समापन समारोह** **22 दिसंबर 2026** को **गाचीबौली स्टेडियम, रंगारेड्डी** में होगा।")
 _add("ceremonies", [("ceremon", "వేడుక", "समारोह")],
      "🎉 **Opening Ceremony:** 11 December 2026 · LB Stadium, Hyderabad\n"
      "🏁 **Closing Ceremony:** 22 December 2026 · Gachibowli Stadium, Rangareddy",
@@ -230,12 +230,12 @@ _add("softball_debut", [("softball", "సాఫ్ట్‌బాల్", "स�
      "हाँ। इस संस्करण में **सॉफ्टबॉल पहली बार प्रतिस्पर्धी खेल** के रूप में शामिल है।\n"
      "🗓️ 17–21 दिसंबर 2026 · 🏟️ गाचीबौली मुख्य स्टेडियम, रंगारेड्डी", sport_ok=True)
 _add("karrasamu", [("karra samu", "karrasamu", "karra", "కర్ర సాము", "కర్రసాము", "कर्रा सामु", "करा सामु", "कर्रासामु")],
-     "🥢 **Karra Samu** is a **demonstration sport** at KIYG 2026.\n"
-     "🗓️ 18–19 December 2026 (2 days) · 🏟️ TGSS, Hakimpet, Medchal-Malkajgiri",
-     "🥢 **కర్ర సాము** KIYG 2026లో **ప్రదర్శన క్రీడ**.\n"
-     "🗓️ 18–19 డిసెంబర్ 2026 (2 రోజులు) · 🏟️ TGSS, హకీంపేట్, మేడ్చల్-మల్కాజ్‌గిరి",
-     "🥢 **कर्रा सामु** KIYG 2026 में एक **प्रदर्शन खेल** है।\n"
-     "🗓️ 18–19 दिसंबर 2026 (2 दिन) · 🏟️ TGSS, हकीमपेट, मेडचल-मलकाजगिरी")
+     "🥢 **Karra Samu** (demonstration sport) will be held at **TGSS, Hakimpet, Medchal-Malkajgiri** "
+     "on **18–19 December 2026** (2 days).",
+     "🥢 **కర్ర సాము** (ప్రదర్శన క్రీడ) **TGSS, హకీంపేట్, మేడ్చల్-మల్కాజ్‌గిరి**లో "
+     "**18–19 డిసెంబర్ 2026** (2 రోజులు) జరుగుతుంది.",
+     "🥢 **कर्रा सामु** (प्रदर्शन खेल) **TGSS, हकीमपेट, मेडचल-मलकाजगिरी** में "
+     "**18–19 दिसंबर 2026** (2 दिन) को होगा।")
 _add("sailing", [("sailing", "sail", "సెయిలింగ్", "నౌకాయాన", "सेलिंग", "नौकायन")],
      "⛵ **Sailing** is a **demonstration sport** at KIYG 2026.\n🗓️ 19–20 December 2026 (2 days)",
      "⛵ **సెయిలింగ్** KIYG 2026లో **ప్రదర్శన క్రీడ**.\n🗓️ 19–20 డిసెంబర్ 2026 (2 రోజులు)",
@@ -332,6 +332,50 @@ _add("visit", [("visit", "visitor", "spectator", "watch", "public", "audience", 
      "के आधिकारिक माध्यम या स्थल हेल्पडेस्क देखें।")
 
 # --- General event information (after the specific ones)
+_add("venues_hyd", [VENUE_WORD, HOW_MANY, ("hyderabad", "హైదరాబాద్", "हैदराबाद")],
+     "🏟️ Hyderabad has **6 venues**: KVBR Stadium (Yousufguda), RRC Indoor Stadium (Secunderabad), LB Indoor Stadium "
+     "(Basheerbagh), Tennis Complex (LB Stadium), Water Sports Facility (Hussain Sagar) and OU Velodrome / Tukuguda ORR.",
+     "🏟️ హైదరాబాద్‌లో **6 వేదికలు**: KVBR స్టేడియం (యూసుఫ్‌గూడ), RRC ఇండోర్ స్టేడియం (సికింద్రాబాద్), LB ఇండోర్ స్టేడియం "
+     "(బషీర్‌బాగ్), టెన్నిస్ కాంప్లెక్స్ (LB స్టేడియం), వాటర్ స్పోర్ట్స్ ఫెసిలిటీ (హుస్సేన్ సాగర్), OU వెలోడ్రోమ్ / తుక్కుగూడ ORR.",
+     "🏟️ हैदराबाद में **6 स्थल** हैं: KVBR स्टेडियम (यूसुफगुडा), RRC इंडोर स्टेडियम (सिकंदराबाद), LB इंडोर स्टेडियम "
+     "(बशीरबाग), टेनिस कॉम्प्लेक्स (LB स्टेडियम), वॉटर स्पोर्ट्स फैसिलिटी (हुसैन सागर) और OU वेलोड्रोम / तुक्कुगुडा ORR।")
+_add("venues_rr", [VENUE_WORD, HOW_MANY, ("rangareddy", "ranga reddy", "rangareddi", "రంగారెడ్డి", "रंगारेड्डी", "रंगारेड्डी")],
+     "🏟️ Rangareddy has **8 venues**: Gachibowli Indoor Stadium, Gachibowli Main Stadium, Gachibowli Hockey Stadium, "
+     "Gachibowli Aquatic Complex, Saroornagar Indoor Stadium, SATG Shooting Range (HCU), PJR Indoor Stadium "
+     "(Chandanagar) and Sreenidhi Deccan Football Club.",
+     "🏟️ రంగారెడ్డిలో **8 వేదికలు**: గచ్చిబౌలి ఇండోర్ స్టేడియం, గచ్చిబౌలి మెయిన్ స్టేడియం, గచ్చిబౌలి హాకీ స్టేడియం, "
+     "గచ్చిబౌలి ఆక్వాటిక్ కాంప్లెక్స్, సరూర్‌నగర్ ఇండోర్ స్టేడియం, SATG షూటింగ్ రేంజ్ (HCU), PJR ఇండోర్ స్టేడియం "
+     "(చందానగర్), శ్రీనిధి డెక్కన్ ఫుట్‌బాల్ క్లబ్.",
+     "🏟️ रंगारेड्डी में **8 स्थल** हैं: गाचीबौली इंडोर स्टेडियम, गाचीबौली मुख्य स्टेडियम, गाचीबौली हॉकी स्टेडियम, "
+     "गाचीबौली एक्वाटिक कॉम्प्लेक्स, सरूरनगर इंडोर स्टेडियम, SATG शूटिंग रेंज (HCU), PJR इंडोर स्टेडियम "
+     "(चंदानगर) और श्रीनिधि डेक्कन फुटबॉल क्लब।")
+_add("venues_mm", [VENUE_WORD, HOW_MANY, ("medchal", "malkajgiri", "hakimpet", "మేడ్చల్", "మల్కాజ్‌గిరి", "मेडचल", "मलकाजगिरी")],
+     "🏟️ Medchal-Malkajgiri has **1 venue**: TGSS, Hakimpet (Weightlifting, Fencing, Mallakhamb and Karra Samu).",
+     "🏟️ మేడ్చల్-మల్కాజ్‌గిరిలో **1 వేదిక**: TGSS, హకీంపేట్ (వెయిట్‌లిఫ్టింగ్, ఫెన్సింగ్, మల్లఖంబ్, కర్ర సాము).",
+     "🏟️ मेडचल-मलकाजगिरी में **1 स्थल** है: TGSS, हकीमपेट (भारोत्तोलन, फेंसिंग, मल्लखंब और कर्रा सामु)।")
+_add("other_districts", [("other district", "other host", "other place", "outside hyderabad", "ఇతర జిల్లా", "అన్య జిల్లా", "अन्य जिल", "दूसरे जिल")],
+     "📍 Besides Hyderabad, Rangareddy and Medchal-Malkajgiri, competitions are hosted in **Hanumakonda** (Athletics), "
+     "**Karimnagar** (Judo), **Khammam** (Archery), **Mahabubnagar** (Kabaddi) and **Nizamabad** (Table Tennis).",
+     "📍 హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి కాకుండా **హనుమకొండ** (అథ్లెటిక్స్), **కరీంనగర్** (జూడో), "
+     "**ఖమ్మం** (ఆర్చరీ), **మహబూబ్‌నగర్** (కబడ్డీ), **నిజామాబాద్** (టేబుల్ టెన్నిస్) జిల్లాల్లో పోటీలు జరుగుతాయి.",
+     "📍 हैदराबाद, रंगारेड्डी और मेडचल-मलकाजगिरी के अलावा **हनमकोंडा** (एथलेटिक्स), **करीमनगर** (जूडो), "
+     "**खम्मम** (तीरंदाजी), **महबूबनगर** (कबड्डी) और **निज़ामाबाद** (टेबल टेनिस) में प्रतियोगिताएँ होंगी।")
+_add("sports_list", [("which sports", "what sports", "which games", "what games", "list of sports", "sports list",
+                      "sports included", "sports are included", "all sports", "ఏ క్రీడలు", "ఏయే క్రీడలు", "క్రీడల జాబితా",
+                      "कौन से खेल", "कौन-कौन से खेल", "खेलों की सूची")],
+     "🏅 **Sports at KIYG 2026:** Basketball, Boxing, Wrestling, Thang-Ta, Gatka, Tennis, Rowing, Sailing, Cycling, "
+     "Badminton, Volleyball, Softball, Hockey, Swimming, Gymnastics, Kho Kho, Shooting, Yogasana, Kalaripayattu, "
+     "Football, Weightlifting, Fencing, Karra Samu, Mallakhamb, Athletics, Judo, Archery, Kabaddi and Table Tennis.\n\n"
+     "27 competitive sports + 2 demonstration sports (Sailing, Karra Samu). Tap *Disciplines* for venue and dates.",
+     "🏅 **KIYG 2026 క్రీడలు:** బాస్కెట్‌బాల్, బాక్సింగ్, రెజ్లింగ్, థాంగ్-టా, గట్కా, టెన్నిస్, రోయింగ్, సెయిలింగ్, సైక్లింగ్, "
+     "బ్యాడ్మింటన్, వాలీబాల్, సాఫ్ట్‌బాల్, హాకీ, స్విమ్మింగ్, జిమ్నాస్టిక్స్, ఖో-ఖో, షూటింగ్, యోగాసనం, కలరిపయట్టు, "
+     "ఫుట్‌బాల్, వెయిట్‌లిఫ్టింగ్, ఫెన్సింగ్, కర్ర సాము, మల్లఖంబ్, అథ్లెటిక్స్, జూడో, ఆర్చరీ, కబడ్డీ, టేబుల్ టెన్నిస్.\n\n"
+     "27 పోటీ క్రీడలు + 2 ప్రదర్శన క్రీడలు (సెయిలింగ్, కర్ర సాము). వేదిక, తేదీల కోసం *క్రీడా విభాగాలు* నొక్కండి.",
+     "🏅 **KIYG 2026 के खेल:** बास्केटबॉल, मुक्केबाजी, कुश्ती, थांग-ता, गतका, टेनिस, रोइंग, सेलिंग, साइकिलिंग, "
+     "बैडमिंटन, वॉलीबॉल, सॉफ्टबॉल, हॉकी, तैराकी, जिम्नास्टिक्स, खो-खो, निशानेबाजी, योगासन, कलारीपयट्टू, "
+     "फुटबॉल, भारोत्तोलन, फेंसिंग, कर्रा सामु, मल्लखंब, एथलेटिक्स, जूडो, तीरंदाजी, कबड्डी और टेबल टेनिस।\n\n"
+     "27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल (सेलिंग, कर्रा सामु)। स्थान और तारीखों के लिए *खेल विधाएं* दबाएँ।",
+     more="ki_2")
 _add("venue_count", [VENUE_WORD, HOW_MANY],
      "🏟️ There are **20 competition venues** across 8 districts:\n"
      "• Hyderabad – 6 · Rangareddy – 8 · Medchal-Malkajgiri – 1\n"
@@ -427,23 +471,20 @@ _add("about", [("what is", "what's", "whats", "about", "tell me", "explain", "in
      "🏅 **Khelo India Youth Games 2026** is the **8th edition** of the Khelo India Youth Games, hosted by the "
      "**Government of Telangana** and coordinated by the **Sports Authority of Telangana (SATG)**.\n\n"
      "📅 11–22 December 2026\n🏃 7,000+ young athletes\n🏅 27 competitive sports + 2 demonstration sports\n"
-     "🏟️ 20 venues across 8 districts\n🦚 Mascot: Neelamani\n\n"
-     "🎯 Objective: to identify, encourage and promote young sporting talent across India.",
+     "🏟️ 20 venues across 8 districts\n🦚 Mascot: Neelamani",
      "🏅 **ఖేలో ఇండియా యూత్ గేమ్స్ 2026** ఖేలో ఇండియా యూత్ గేమ్స్ **8వ ఎడిషన్**; **తెలంగాణ ప్రభుత్వం** ఆతిథ్యం ఇస్తోంది, "
      "**స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ (SATG)** సమన్వయం చేస్తోంది.\n\n"
      "📅 11–22 డిసెంబర్ 2026\n🏃 7,000+ యువ క్రీడాకారులు\n🏅 27 పోటీ క్రీడలు + 2 ప్రదర్శన క్రీడలు\n"
-     "🏟️ 8 జిల్లాల్లో 20 వేదికలు\n🦚 మస్కట్: నీలమణి\n\n"
-     "🎯 లక్ష్యం: దేశవ్యాప్తంగా యువ క్రీడా ప్రతిభను గుర్తించి, ప్రోత్సహించడం.",
+     "🏟️ 8 జిల్లాల్లో 20 వేదికలు\n🦚 మస్కట్: నీలమణి",
      "🏅 **खेलो इंडिया यूथ गेम्स 2026** खेलो इंडिया यूथ गेम्स का **8वां संस्करण** है, जिसकी मेज़बानी **तेलंगाना सरकार** "
      "कर रही है और समन्वय **स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना (SATG)** कर रहा है।\n\n"
      "📅 11–22 दिसंबर 2026\n🏃 7,000+ युवा खिलाड़ी\n🏅 27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल\n"
-     "🏟️ 8 जिलों में 20 स्थल\n🦚 शुभंकर: नीलमणि\n\n"
-     "🎯 उद्देश्य: देश भर में युवा खेल प्रतिभाओं की पहचान करना और उन्हें बढ़ावा देना।", generic=True)
+     "🏟️ 8 जिलों में 20 स्थल\n🦚 शुभंकर: नीलमणि", generic=True)
 
 
 # Counting questions ("how many ...") are checked first, so words like "participate" or
 # "districts" inside them don't pick a different answer.
-_FIRST = ("days_count", "athletes", "venue_count", "district", "only_hyd", "disc_count", "national")
+_FIRST = ("longest", "sports_list", "other_districts", "venues_hyd", "venues_rr", "venues_mm", "days_count", "athletes", "venue_count", "district", "only_hyd", "disc_count", "national")
 FAQ.sort(key=lambda e: 0 if e[0] in _FIRST else 1)  # stable: keeps the order within each part
 FAQ.sort(key=lambda e: _FIRST.index(e[0]) if e[0] in _FIRST else len(_FIRST))
 
@@ -485,6 +526,12 @@ def faq_answer(query: str, lang_index: int, has_sport: bool = False, has_menu_in
     if not entry:
         return None
     return entry[2][lang_index]
+
+
+def faq_more(query: str, has_sport: bool = False, has_menu_intent: bool = False):
+    """Button value to show with the answer (e.g. "ki_2" = Disciplines), or None."""
+    entry = find_faq(query, has_sport, has_menu_intent)
+    return entry[3].get("more") if entry else None
 
 
 # ---------------------------------------------------------------- RAG knowledge file
@@ -545,6 +592,11 @@ QUESTIONS = {
     "timings": "What are the timings of the competitions?",
     "website": "What is the official website for KIYG 2026?",
     "visit": "Can I visit the competition venues?",
+    "venues_hyd": "How many venues are in Hyderabad?",
+    "venues_rr": "How many venues are in Rangareddy?",
+    "venues_mm": "How many venues are in Medchal-Malkajgiri?",
+    "other_districts": "Which other districts are hosting competitions?",
+    "sports_list": "Which sports are included in KIYG 2026?",
     "venue_count": "How many competition venues are there? How many venues are in each district?",
     "district": "Which districts are hosting KIYG 2026?",
     "only_hyd": "Will competitions take place only in Hyderabad?",
