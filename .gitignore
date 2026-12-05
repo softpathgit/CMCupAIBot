@@ -8,7 +8,6 @@ venv/
 env/
 .idea/
 .vscode/
-data/qdrant_db/
 data/qdrant_db_old/
 *.db
 *.sqlite
