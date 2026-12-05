@@ -78,6 +78,39 @@ VENUES = [
     (20, "nzb",  "Navya Bharati Global School", ["tabletennis"], 150),
 ]
 
+# Venue names shown in Telugu / Hindi (English names above are used for search and Google Maps)
+VENUE_NAMES = {
+    1: ("KVBR స్టేడియం, యూసుఫ్‌గూడ", "KVBR स्टेडियम, यूसुफगुडा"),
+    2: ("RRC ఇండోర్ స్టేడియం, సికింద్రాబాద్", "RRC इंडोर स्टेडियम, सिकंदराबाद"),
+    3: ("LB ఇండోర్ స్టేడియం, బషీర్‌బాగ్", "LB इंडोर स्टेडियम, बशीरबाग"),
+    4: ("టెన్నిస్ కాంప్లెక్స్, LB స్టేడియం", "टेनिस कॉम्प्लेक्स, LB स्टेडियम"),
+    5: ("వాటర్ స్పోర్ట్స్ ఫెసిలిటీ, హుస్సేన్ సాగర్", "वॉटर स्पोर्ट्स फैसिलिटी, हुसैन सागर"),
+    6: ("OU వెలోడ్రోమ్ (ట్రాక్) & తుక్కుగూడ ORR (రోడ్)", "OU वेलोड्रोम (ट्रैक) और तुक्कुगुडा ORR (रोड)"),
+    7: ("గచ్చిబౌలి ఇండోర్ స్టేడియం", "गाचीबौली इंडोर स्टेडियम"),
+    8: ("గచ్చిబౌలి మెయిన్ స్టేడియం", "गाचीबौली मुख्य स्टेडियम"),
+    9: ("గచ్చిబౌలి హాకీ స్టేడియం", "गाचीबौली हॉकी स्टेडियम"),
+    10: ("గచ్చిబౌలి ఆక్వాటిక్ కాంప్లెక్స్", "गाचीबौली एक्वाटिक कॉम्प्लेक्स"),
+    11: ("సరూర్‌నగర్ ఇండోర్ స్టేడియం", "सरूरनगर इंडोर स्टेडियम"),
+    12: ("SATG షూటింగ్ రేంజ్, HCU", "SATG शूटिंग रेंज, HCU"),
+    13: ("PJR ఇండోర్ స్టేడియం, చందానగర్", "PJR इंडोर स्टेडियम, चंदानगर"),
+    14: ("శ్రీనిధి డెక్కన్ ఫుట్‌బాల్ క్లబ్", "श्रीनिधि डेक्कन फुटबॉल क्लब"),
+    15: ("TGSS, హకీంపేట్", "TGSS, हकीमपेट"),
+    16: ("JN స్టేడియం", "JN स्टेडियम"),
+    17: ("అంబేద్కర్ ఇండోర్ స్టేడియం", "अंबेडकर इंडोर स्टेडियम"),
+    18: ("సర్దార్ పటేల్ స్టేడియం", "सरदार पटेल स्टेडियम"),
+    19: ("ఇండోర్ స్టేడియం", "इंडोर स्टेडियम"),
+    20: ("నవ్య భారతి గ్లోబల్ స్కూల్", "नव्य भारती ग्लोबल स्कूल"),
+}
+
+
+def _vn(num, i):
+    """Venue name in the chosen language (0 = English, 1 = Telugu, 2 = Hindi)."""
+    for n, d, venue, sports, km in VENUES:
+        if n == num:
+            return venue if i == 0 else VENUE_NAMES.get(n, (venue, venue))[i - 1]
+    return ""
+
+
 # What to search on Google Maps for each venue (edit here if a pin is wrong)
 MAPQ = {
     1: "KVBR Indoor Stadium, Yousufguda, Hyderabad",
@@ -244,13 +277,42 @@ def _maps_line(num, i):
 
 
 # ---------------------------------------------------------------- menu pages
+# Main menu: (button value, label). "ki_4" stays Switch Bot so the Khelo website can keep hiding it.
+MAIN_MENU_ITEMS = (
+    ("ki_1", ("1. Venues", "1. వేదికలు", "1. स्थान")),
+    ("ki_2", ("2. Disciplines", "2. క్రీడా విభాగాలు", "2. खेल विधाएं")),
+    ("ki_3", ("3. Schedule", "3. షెడ్యూల్", "3. कार्यक्रम")),
+    ("ki_help", ("4. Help & Language", "4. సహాయం & భాష", "4. सहायता और भाषा")),
+    ("ki_4", ("5. Switch Bot", "5. బాట్ మార్చండి", "5. बॉट बदलें")),
+)
+
+
 def main_menu(i):
-    names = (("1. Venues", "2. Disciplines", "3. Schedule", "4. Switch Bot"),
-             ("1. వేదికలు", "2. క్రీడా విభాగాలు", "3. షెడ్యూల్", "4. బాట్ మార్చండి"),
-             ("1. स्थान", "2. खेल विधाएं", "3. कार्यक्रम", "4. बॉट बदलें"))[i]
-    ask = ("Please select an option (1–4):", "దయచేసి ఒక ఎంపికను ఎంచుకోండి (1–4):", "कृपया एक विकल्प चुनें (1–4):")[i]
+    ask = ("Please select an option:", "దయచేసి ఒక ఎంపికను ఎంచుకోండి:", "कृपया एक विकल्प चुनें:")[i]
     return {"text": f"🏅 **{BOT_NAME[i]}** 👋\n\n{ask}",
-            "buttons": [{"name": nm, "value": f"ki_{k}"} for k, nm in enumerate(names, 1)]}
+            "buttons": [{"name": names[i], "value": value} for value, names in MAIN_MENU_ITEMS]}
+
+
+MENU_KI_HELP = "MENU_KI_HELP"
+HELPLINE = "+91 72868 51734"
+HELP_EMAIL = "satgcmcup2026@gmail.com"
+# Language buttons on the Help & Language menu: value -> language code
+LANG_BUTTONS = (("ki_lang_en", "en", "English"), ("ki_lang_te", "te", "తెలుగు (Telugu)"), ("ki_lang_hi", "hi", "हिन्दी (Hindi)"))
+
+
+def help_menu(i):
+    """Help & Language: helpline, email, and one button per language (same layout as Regular Trainee)."""
+    text = (
+        ("🌐 **Help & Language**\n\n**Helpline Number**\n📞 {tel}\n\n**Email Support**\n"
+         "Please reach us at: {mail}\n\n**Change Language** — choose below:"),
+        ("🌐 **సహాయం & భాష**\n\n**హెల్ప్‌లైన్ నంబర్**\n📞 {tel}\n\n**ఇమెయిల్ మద్దతు**\n"
+         "దయచేసి మమ్మల్ని సంప్రదించండి: {mail}\n\n**భాష మార్చండి** — క్రింద ఒకదాన్ని ఎంచుకోండి:"),
+        ("🌐 **सहायता और भाषा**\n\n**हेल्पलाइन नंबर**\n📞 {tel}\n\n**ईमेल सहायता**\n"
+         "कृपया हमसे संपर्क करें: {mail}\n\n**भाषा बदलें** — नीचे चुनें:"),
+    )[i].format(tel=HELPLINE, mail=HELP_EMAIL)
+    buttons = [{"name": name, "value": value} for value, code, name in LANG_BUTTONS]
+    buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
+    return {"text": text, "buttons": buttons}
 
 
 def venues_text(i):
@@ -259,12 +321,12 @@ def venues_text(i):
         lines.append(f"📍 **{DISTRICTS[dkey][i]}**")
         for n, d, venue, sports, km in VENUES:
             if d == dkey:
-                lines.append(f"• {venue} – {', '.join(SPORTS[s][i] for s in sports)}")
+                lines.append(f"• {_vn(n, i)} – {', '.join(SPORTS[s][i] for s in sports)}")
         lines.append("")
     lines.append(f"📍 **{L['other'][i]}**")
     for n, d, venue, sports, km in VENUES:
         if d not in MAIN_DISTRICTS:
-            lines.append(f"• {DISTRICTS[d][i]} – {venue} – "
+            lines.append(f"• {DISTRICTS[d][i]} – {_vn(n, i)} – "
                          f"{', '.join(SPORTS[s][i] for s in sports)} ({km} km)")
     return "\n".join(lines)
 
@@ -273,7 +335,7 @@ def disciplines_text(i):
     lines = [f"🏅 **{L['head'][i]} – {L['disc'][i]}**", L["dates"][i], ""]
     for k in sorted(SPORTS, key=lambda s: SPORTS[s][0]):
         n, venue, d, km = _venue_of(k)
-        lines.append(f"• **{SPORTS[k][i]}** – {venue}, {DISTRICTS[d][i]}")
+        lines.append(f"• **{SPORTS[k][i]}** – {_vn(n, i)}, {DISTRICTS[d][i]}")
     lines += ["", L["hint"][i]]
     return "\n".join(lines)
 
@@ -336,7 +398,7 @@ def day_menu(day, i):
             if start <= day <= end:
                 tag = f" ({L[part][i]})" if part else ""
                 rows.append((SPORTS[s][i], f"• **{SPORTS[s][i]}**{tag} – {L['day_of'][i].format(x=day - start + 1, y=end - start + 1)}"
-                                           f"\n   🏟️ {venue}, {DISTRICTS[d][i]}"))
+                                           f"\n   🏟️ {_vn(n, i)}, {DISTRICTS[d][i]}"))
     rows.sort()
     lines.append(f"🏅 **{L['on_day'][i].format(n=len(rows))}**")
     lines += [r for _, r in rows]
@@ -349,7 +411,7 @@ MENU_KI_VENUES = "MENU_KI_VENUES"
 
 def venue_menu(i):
     """Venues as buttons (value ki_v_<number>) plus Back."""
-    buttons = [{"name": f"{n}. {venue} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
+    buttons = [{"name": f"{n}. {_vn(n, i)} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
                for n, d, venue, sports, km in VENUES]
     buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
     text = f"🏟️ **{L['head'][i]} – {L['venues'][i]}**\n{L['dates'][i]}\n\n{L['pick_venue'][i]}"
@@ -372,7 +434,7 @@ def venue_detail_text(num, i):
     """Games at venue <num> with their dates + Google Maps directions."""
     for n, d, venue, sports, km in VENUES:
         if n == num:
-            lines = [f"🏟️ **{venue}**", f"📍 {DISTRICTS[d][i]}"]
+            lines = [f"🏟️ **{_vn(n, i)}**", f"📍 {DISTRICTS[d][i]}"]
             if km:
                 lines.append("🚗 " + L["km"][i].format(km=km))
             lines += ["", f"🏅 **{L['games'][i]}**"]
@@ -468,7 +530,7 @@ def ki_sport_answer(query, lang="en"):
     i = _lang_index(lang)
     n, venue, d, km = _venue_of(key)
     lines = [f"🏅 **{SPORTS[key][i]}** – {L['head'][i]}", "",
-             f"🏟️ **{L['venue'][i]}:** {venue}",
+             f"🏟️ **{L['venue'][i]}:** {_vn(n, i)}",
              f"📍 **{L['district'][i]}:** {DISTRICTS[d][i]}"]
     if km:
         lines.append("🚗 " + L["km"][i].format(km=km))
@@ -594,6 +656,34 @@ def ki_free_answer(query, lang="en", khelo_context=False):
     if not (khelo_context or ki_is_khelo_query(query)):
         return None
     day = find_day(query)
+    # General KIYG questions (ceremonies, mascot, officials, safety, ...) -> bots/kiyg_faq.py
+    if day is None:
+        from bots.kiyg_faq import faq_answer
+        faq = faq_answer(query, i, has_sport=bool(find_sport(query)),
+                         has_menu_intent=find_menu_intent(query) is not None)
+        if faq:
+            return {"text": faq, "buttons": [{"name": L["back"][i], "value": "bot_kheloindia"}]}
+    elif FIRST_DAY <= day <= LAST_DAY and not find_sport(query):
+        # "Which competitions start / end on 12 December?"
+        from bots.kiyg_faq import START, _hit, _norm as _fnorm
+        nq2 = _fnorm(query)
+        ends = any(_hit(k, nq2) for k in ("end", "finish", "conclude", "ముగు", "समाप्त", "खत्म"))
+        if ends or any(_hit(k, nq2) for k in START):
+            idx = 1 if ends else 0
+            names = sorted(SPORTS[s][i] + (f" ({L[part][i]})" if part else "")
+                           for s, parts in SCHEDULE.items() for part_ in [parts]
+                           for (a, b, part) in part_ if (b if ends else a) == day)
+            # demonstration sports (not in the 27-sport schedule)
+            for (a, b), nm in (((18, 19), ("Karra Samu (Demo)", "కర్ర సాము (ప్రదర్శన)", "कर्रा सामु (प्रदर्शन)")),
+                               ((19, 20), ("Sailing (Demo)", "సెయిలింగ్ (ప్రదర్శన)", "सेलिंग (प्रदर्शन)"))):
+                if (b if ends else a) == day:
+                    names.append(nm[i])
+            head = (("Competitions starting on {d}", "{d}న ప్రారంభమయ్యే పోటీలు", "{d} को शुरू होने वाली प्रतियोगिताएँ"),
+                    ("Competitions ending on {d}", "{d}న ముగిసే పోటీలు", "{d} को समाप्त होने वाली प्रतियोगिताएँ"))[idx][i]
+            none = ("None.", "ఏవీ లేవు.", "कोई नहीं।")[i]
+            text = f"🗓️ **{head.format(d=_full_date(day, i))}**\n\n" + ("\n".join(f"• {n}" for n in names) or none)
+            return {"text": text, "buttons": [{"name": L["back_dates"][i], "value": "ki_3"},
+                                              {"name": f"🗓️ {_day_label(day, i)}", "value": f"ki_d_{day}"}]}
     if day is not None:
         if FIRST_DAY <= day <= LAST_DAY:
             return day_menu(day, i)
@@ -607,7 +697,7 @@ def ki_free_answer(query, lang="en", khelo_context=False):
         if len(venues) == 1:
             return {"text": venue_detail_text(venues[0], i).replace("\n\n" + L["back_hint"][i], ""),
                     "buttons": [{"name": L["back"][i], "value": "ki_1"}]}
-        buttons = [{"name": f"{n}. {v} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
+        buttons = [{"name": f"{n}. {_vn(n, i)} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
                    for n, d, v, sp, km in VENUES if n in venues]
         return {"text": L["pick_venue"][i], "buttons": buttons}
     key = find_sport(query)
@@ -680,6 +770,7 @@ def find_menu_intent(query):
 KI_TRANSLATIONS = {}
 for _i, _lang in enumerate(LANGS):
     KI_TRANSLATIONS[("MENU_KI_MAIN", _lang)] = main_menu(_i)
+    KI_TRANSLATIONS[(MENU_KI_HELP, _lang)] = help_menu(_i)
     KI_TRANSLATIONS[("TXT_KI_VENUES", _lang)] = {"text": venues_text(_i), "buttons": []}
     KI_TRANSLATIONS[("TXT_KI_DISCIPLINES", _lang)] = {"text": disciplines_text(_i), "buttons": []}
     KI_TRANSLATIONS[("TXT_KI_SCHEDULE", _lang)] = {"text": schedule_text(_i), "buttons": []}

@@ -1,7 +1,8 @@
 """Khelo India 8th Edition bot: button values and nav targets (keys are lowercase)."""
 
 from bots import menu_state as S
-from bots.ki_data import VENUES, MENU_KI_VENUES, MENU_KI_DISCIPLINES, MENU_KI_SCHEDULE, FIRST_DAY, LAST_DAY
+from bots.ki_data import (VENUES, MENU_KI_VENUES, MENU_KI_DISCIPLINES, MENU_KI_SCHEDULE, MENU_KI_HELP,
+                          LANG_BUTTONS, FIRST_DAY, LAST_DAY)
 
 KI_NAV: dict[str, dict] = {
     "bot_kheloindia": {"type": "menu", "target": S.MENU_KI_MAIN},
@@ -9,7 +10,12 @@ KI_NAV: dict[str, dict] = {
     "ki_2": {"type": "menu", "target": MENU_KI_DISCIPLINES},     # Disciplines -> one button per sport
     "ki_3": {"type": "menu", "target": MENU_KI_SCHEDULE},        # Schedule -> one button per date
     "ki_4": {"type": "menu", "target": S.MENU_BOT_SELECT},
+    "ki_help": {"type": "menu", "target": MENU_KI_HELP},           # Help & Language
 }
+
+# Help & Language -> pick a language -> Sports Mithra main menu in that language
+for _value, _code, _name in LANG_BUTTONS:
+    KI_NAV[_value] = {"type": "set_language", "lang": _code, "home": S.MENU_KI_MAIN}
 
 # Tap a venue -> games held there + their schedule
 for _v in VENUES:
@@ -25,4 +31,5 @@ KI_PARENT_MAP: dict[str, str] = {
     S.MENU_KI_MAIN: S.MENU_BOT_SELECT,
     MENU_KI_VENUES: S.MENU_KI_MAIN,
     MENU_KI_DISCIPLINES: S.MENU_KI_MAIN,
+    MENU_KI_HELP: S.MENU_KI_MAIN,
 }

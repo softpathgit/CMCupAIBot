@@ -1,6 +1,7 @@
 """Shared menu / state string constants (used by API and menu map builders)."""
 
 MENU_BOT_SELECT = "BOT_SELECT"
+MENU_PICK_LANGUAGE = "MENU_PICK_LANGUAGE"  # language choice on the service picker
 MENU_MAIN = "MAIN_MENU"
 MENU_REGULAR_MAIN = "MENU_REGULAR_MAIN"
 
@@ -68,3 +69,4 @@ MENU_SC_RE_DISC_OPTS = "MENU_SC_RE_DISC_OPTS"
 MENU_SC_HELP = "MENU_SC_HELP"
 # Khelo India — 8th Edition
 MENU_KI_MAIN = "MENU_KI_MAIN"
+MENU_KI_HELP = "MENU_KI_HELP"

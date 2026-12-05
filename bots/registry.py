@@ -41,7 +41,7 @@ BOT_PROFILES: dict[str, BotProfile] = {
         qdrant_collection=os.getenv("RAG_COLLECTION_KHELO_INDIA", _REGULAR_COLLECTION),
         csv_dir=os.getenv("KHELO_INDIA_CSV_DIR", "data/ki_csvs"),
         location_data_dir=os.getenv("KHELO_INDIA_LOCATION_DATA_DIR", "data/new data"),
-        prompt_key="regular_trainee",
+        prompt_key="khelo_india",
     ),
 }
 

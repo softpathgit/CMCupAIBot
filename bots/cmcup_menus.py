@@ -6,6 +6,11 @@ from bots import menu_state as S
 CMCUP_NAV: dict[str, dict] = {
     "bot_cmcup": {"type": "menu", "target": S.MENU_MAIN},
     "switch_bot": {"type": "menu", "target": S.MENU_BOT_SELECT},
+    # Service picker -> Language (then back to the service picker in that language)
+    "lang_menu": {"type": "menu", "target": S.MENU_PICK_LANGUAGE},
+    "lang_en": {"type": "set_language", "lang": "en", "home": S.MENU_BOT_SELECT},
+    "lang_te": {"type": "set_language", "lang": "te", "home": S.MENU_BOT_SELECT},
+    "lang_hi": {"type": "set_language", "lang": "hi", "home": S.MENU_BOT_SELECT},
     "1.1": {"type": "text", "key": "TXT_REG_HOWTO"},
     "1.2": {"type": "text", "key": "TXT_REG_RULES"},
     "1.3": {"type": "text", "key": "TXT_REG_DOCS"},
@@ -53,6 +58,7 @@ CMCUP_NAV: dict[str, dict] = {
 }
 
 CMCUP_PARENT_MAP: dict[str, str] = {
+    S.MENU_PICK_LANGUAGE: S.MENU_BOT_SELECT,
     S.MENU_MAIN: S.MENU_BOT_SELECT,
     S.MENU_REG_FAQ: S.MENU_MAIN,
     S.MENU_DISCIPLINES: S.MENU_MAIN,

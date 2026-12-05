@@ -1,18 +1,10 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Your Khelo Telangana Sports Mithra</title>
-</head>
-<body>
 <style>
     /* Chatbot Container Styles */
     #chat-icon {
         position: fixed;
         bottom: 30px;
         right: 30px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+       background: linear-gradient(135deg, #152985 0%, #001ead 100%);
         color: white;
         width: 65px;
         height: 65px;
@@ -40,10 +32,10 @@
 
     #chat-box {
         position: fixed;
-        bottom: 110px;
+        bottom: 20px;
         right: 30px;
         width: 380px;
-        height: 650px;
+        height: 500px;
         background: #ffffff;
         border-radius: 20px;
         box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
@@ -71,7 +63,7 @@
     }
 
     #chat-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #152985 0%, #001ead 100%);
         color: white;
         padding: 20px;
         font-weight: 600;
@@ -272,7 +264,7 @@
 
     #send-btn {
         padding: 12px 24px;
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        background: linear-gradient(135deg, #152985 0%, #001ead 100%);
         color: white;
         border: none;
         border-radius: 25px;
@@ -308,7 +300,7 @@
             width: calc(100vw - 40px);
             height: calc(100vh - 140px);
             right: 20px;
-            bottom: 100px;
+            bottom: 10px;
         }
 
         #chat-icon {
@@ -361,14 +353,14 @@
 
 <!-- Chat Icon -->
 <div id="chat-icon" onclick="toggleChat()">
-    <img src="khelo.png" width="32px" onerror="this.replaceWith('💬')">
+    <img src="{{asset('public/frontendpages/images/khelo.png')}}" width="32px">
 </div>
 
 <!-- Chat Box -->
 <div id="chat-box">
     <div id="chat-header">
         <div style="flex-shrink: 0;">
-            <div style="font-size: 18px; font-weight: 600;">Khelo Telangana Sports Mithra</div>
+            <div style="font-size: 16px; font-weight: 600;">Ask Neelamani on KIYG - Telangana</div>
             <div style="font-size: 12px; opacity: 0.9; margin-top: 2px;">We're here to help!</div>
         </div>
         <div style="display: flex; align-items: center; flex-shrink: 0;">
@@ -387,9 +379,8 @@
 </div>
 
 <script>
-    // Python FastAPI bot endpoint.
-    // (defaults to the local uvicorn server started with: uvicorn api.main:app --port 8000).
-    const CHAT_API_URL = 'http://127.0.0.1:8000/chat'; // <-- change the bot API URL here
+    // Same-site PHP proxy; it forwards messages to the Python bot.
+    const CHAT_API_URL = '/public/chat.php';
 
     // Per-website service menu settings. The same Python bot serves several websites,
     // so each site hides the services it doesn't need and adds its own here.
@@ -404,6 +395,7 @@
             'bot_regular',
             'ki_4',        // "Switch Bot" - this page shows only Your Khelo Telangana Sports Mithra
             'switch_bot',
+            'rt_sport_*',  // "Regular Trainee - sport" buttons (* = starts with)
         ],
         // Extra services for this site, added to the service menu (the menu that had options hidden).
         // Give `url` to open a link in a new tab, or `query` to send that text to the bot.
@@ -413,8 +405,8 @@
     };
 
     function applySiteMenuConfig(options, lang) {
-        const hide = CHATBOT_MENU_CONFIG.hide.map(h => String(h).toLowerCase());
-        const kept = options.filter(option => !hide.includes(String(option.value).toLowerCase()));
+        const isHidden = v => CHATBOT_MENU_CONFIG.hide.some(h => h.endsWith('*') ? v.startsWith(h.slice(0, -1)) : v === h);
+        const kept = options.filter(option => !isHidden(String(option.value).toLowerCase()));
         if (kept.length === options.length) {
             return options; // Nothing hidden, so this isn't the service menu
         }
@@ -446,14 +438,43 @@
     let currentLanguage = 'en'; // Default language
 
     // Language selector change handler
-    document.addEventListener('DOMContentLoaded', function () {
+    /*document.addEventListener('DOMContentLoaded', function () {
         const langSelector = document.getElementById('language-selector');
         if (langSelector) {
             langSelector.addEventListener('change', function () {
                 currentLanguage = this.value;
             });
         }
-    });
+    });*/
+	
+	document.addEventListener('DOMContentLoaded', function () {
+
+	const langSelector = document.getElementById('language-selector');
+
+		if (langSelector) {
+			langSelector.addEventListener('change', function () {
+				currentLanguage = this.value;
+			});
+		}
+
+		// Automatically open chatbot only on Home page
+		const isHomePage = window.location.pathname === '/' ;
+
+		if (isHomePage) {
+
+			const chatBox = document.getElementById('chat-box');
+
+			if (chatBox) {
+				chatBox.classList.add('show');
+
+				if (!isChatInitialized) {
+					isChatInitialized = true;
+					sendMessage(START_QUERY, true);
+				}
+			}
+		}
+
+	});
 
     function toggleChat() {
         const chatBox = document.getElementById('chat-box');
@@ -806,7 +827,7 @@
 
         try {
             // Reset session if user types "Hi" (case-insensitive)
-            if (message.trim().toLowerCase() === 'hi') {
+            if (message === START_QUERY) {
                 currentSessionId = null;
             }
 
@@ -886,5 +907,3 @@
 
 
 </script>
-</body>
-</html>

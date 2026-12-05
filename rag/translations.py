@@ -16,7 +16,8 @@ MENU_TRANSLATIONS = {
             {"name": "CM Cup 2025-26", "value": "bot_cmcup"},
             {"name": "Regular Trainee", "value": "bot_regular"},
             {"name": "Summer Camp", "value": "bot_summer"},
-             {"name": "Your Khelo Telangana Sports Mithra", "value": "bot_kheloindia"}
+             {"name": "Your Khelo Telangana Sports Mithra", "value": "bot_kheloindia"},
+            {"name": "🌐 Language / భాష / भाषा", "value": "lang_menu"}
         ]
     },
     ("BOT_SELECT", "te"): {
@@ -25,7 +26,8 @@ MENU_TRANSLATIONS = {
             {"name": "సీఎం కప్ 2025-26", "value": "bot_cmcup"},
             {"name": "రెగ్యులర్ ట్రైనీ", "value": "bot_regular"},
             {"name": "సమ్మర్ క్యాంప్", "value": "bot_summer"},
-             {"name": "మీ ఖేలో తెలంగాణ స్పోర్ట్స్ మిత్ర", "value": "bot_kheloindia"}
+             {"name": "మీ ఖేలో తెలంగాణ స్పోర్ట్స్ మిత్ర", "value": "bot_kheloindia"},
+            {"name": "🌐 భాష / Language", "value": "lang_menu"}
         ]
     },
     ("BOT_SELECT", "hi"): {
@@ -34,7 +36,37 @@ MENU_TRANSLATIONS = {
             {"name": "सीएम कप 2025-26", "value": "bot_cmcup"},
             {"name": "नियमित प्रशिक्षु", "value": "bot_regular"},
             {"name": "समर कैंप", "value": "bot_summer"},
-             {"name": "आपका खेलो तेलंगाना स्पोर्ट्स मित्र", "value": "bot_kheloindia"}
+             {"name": "आपका खेलो तेलंगाना स्पोर्ट्स मित्र", "value": "bot_kheloindia"},
+            {"name": "🌐 भाषा / Language", "value": "lang_menu"}
+        ]
+    },
+
+    # --- LANGUAGE CHOICE ON THE SERVICE PICKER ---
+    ("MENU_PICK_LANGUAGE", "en"): {
+        "text": "🌐 **Select Language**",
+        "buttons": [
+            {"name": "English", "value": "lang_en"},
+            {"name": "తెలుగు (Telugu)", "value": "lang_te"},
+            {"name": "हिन्दी (Hindi)", "value": "lang_hi"},
+            {"name": "⬅️ Back", "value": "switch_bot"},
+        ]
+    },
+    ("MENU_PICK_LANGUAGE", "te"): {
+        "text": "🌐 **భాషను ఎంచుకోండి**",
+        "buttons": [
+            {"name": "English", "value": "lang_en"},
+            {"name": "తెలుగు (Telugu)", "value": "lang_te"},
+            {"name": "हिन्दी (Hindi)", "value": "lang_hi"},
+            {"name": "⬅️ వెనక్కి", "value": "switch_bot"},
+        ]
+    },
+    ("MENU_PICK_LANGUAGE", "hi"): {
+        "text": "🌐 **भाषा चुनें**",
+        "buttons": [
+            {"name": "English", "value": "lang_en"},
+            {"name": "తెలుగు (Telugu)", "value": "lang_te"},
+            {"name": "हिन्दी (Hindi)", "value": "lang_hi"},
+            {"name": "⬅️ वापस", "value": "switch_bot"},
         ]
     },
 

@@ -22,18 +22,25 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
     role_scope = "the Chief Minister's Cup (CM Cup) and related SATG sports programmes"
     if prompt_key == "regular_trainee":
         role_scope = "Regular Trainee programmes, the Chief Minister's Cup (CM Cup), and related SATG sports programmes"
+    elif prompt_key == "khelo_india":
+        role_scope = ("the Khelo India Youth Games 2026 (KIYG 2026, 8th Edition, 11-22 December 2026) hosted by Telangana, "
+                      "as 'Your Khelo Telangana Sports Mithra', and related SATG sports programmes")
+        fallback_url = "https://www.kheloindia.gov.in"
+
+    if language == "English":
+        language_rule = """CRITICAL INSTRUCTION - LANGUAGE:
+    - Reply in **English**.
+    - Exception: if the user wrote Hindi in Roman letters (Hinglish, e.g. "Kab start hoga?"), reply in Hinglish."""
+    else:
+        language_rule = f"""CRITICAL INSTRUCTION - LANGUAGE:
+    - The user selected **{language}**. Reply ONLY in {language}, in the native {language} script
+      (Telugu script for Telugu, Devanagari for Hindi), even if the question or the context is in English.
+    - Translate facts from the context into {language}. Keep URLs, phone numbers and email addresses
+      exactly as they are."""
 
     return f"""You are the Official AI Assistant for the Sports Authority of Telangana (SATG), focused on {role_scope}.
 
-    CRITICAL INSTRUCTION - LANGUAGE & SCRIPT MIRRORING:
-    1. **Analyze the User's Message** to detect language and script.
-    2. **Respond in the EXACT SAME language and script**:
-       - **English** -> English
-       - **Hindi** (Devanagari) -> Hindi (Devanagari)
-       - **Telugu** (Telugu Script) -> Telugu
-       - **Hinglish** (Hindi in Roman/English chars) -> **Hinglish** (Roman Hindi).
-         - *Example Hinglish Input:* "Kab start hoga?"
-         - *Required Hinglish ALL CAPS Response:* "EVENT jald hi SHURU HOGA. Aap WEBSITE check karein."
+    {language_rule}
     
     **OUTPUT FORMAT:**
     - Provide **ONLY** the answer text. 
@@ -69,9 +76,18 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
       -> State: "I am the SATG Sports Assistant. I assist with sports-related queries." then provide contact details.
 
     PRIORITY:
-    - If you have the answer, give it directly in the User's language.
-    - **DETECTED USER LANGUAGE: {language}** -> **YOU MUST RESPOND IN {language.upper()} USING THE NATIVE SCRIPT (e.g. Devanagari for Hindi, Telugu Script for Telugu). DO NOT USE LATIN/ROMAN SCRIPT unless the user explicitly used Hinglish/Tanglish.**
+    - If you have the answer, give it directly in {language}.
+    - **RESPONSE LANGUAGE: {language}** -> **YOU MUST RESPOND IN {language.upper()}{" USING THE NATIVE SCRIPT" if language != "English" else ""}.**
     """
+
+def script_language(text: str) -> str | None:
+    """Telugu / Hindi from the script the question is typed in (reliable for short questions), else None."""
+    if any("\u0c00" <= ch <= "\u0c7f" for ch in text or ""):
+        return "Telugu"
+    if any("\u0900" <= ch <= "\u097f" for ch in text or ""):
+        return "Hindi"
+    return None
+
 
 def detect_language(text: str) -> str:
     try:
@@ -175,23 +191,16 @@ def ask_llm(
     """
     Orchestrates the LLM call with manual fallback.
     """
-    # If language is not provided or explicitly "English" (default), try to detect from question
-    # But if specifically passed as None, we detect.
-    if not language or language == "en":
-        try:
-            detected = detect_language(question)
-            # If we detected something other than English, use it.
-            if detected != "English":
-                language = detected
-            elif not language:
-                language = "English"
-        except:
-            if not language: language = "English"
-            
-    # Map code to name if needed
-    lang_map = {"en": "English", "te": "Telugu", "hi": "Hindi"}
-    if language in lang_map: language = lang_map[language]
-        
+    # Answer language:
+    # 1. a question typed in Telugu / Hindi script is answered in that language;
+    # 2. otherwise the language the user picked in Help & Language (English by default).
+    lang_map = {"en": "English", "te": "Telugu", "hi": "Hindi",
+                "english": "English", "telugu": "Telugu", "hindi": "Hindi"}
+    language = lang_map.get((language or "en").strip().lower(), "English")
+    typed = script_language(question)
+    if typed:
+        language = typed
+
     system_prompt = get_system_prompt(language, prompt_key=prompt_key)
     
     print(f"DEBUG: Using Primary Model: {PRIMARY_MODEL}")

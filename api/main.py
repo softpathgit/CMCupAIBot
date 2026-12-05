@@ -625,6 +625,16 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
                  return create_api_response(get_msg(nav["key"], session_id), "text", session_id)
              return create_api_response(nav.get("msg", ""), "text", session_id)
 
+         elif type_ == "set_language":
+             # Language button (Sports Mithra Help & Language, or the service picker):
+             # remember the language and show that menu again in the new language.
+             home = nav.get("home") or SESSION_DATA.get(session_id, {}).get("bot_main_menu", MENU_BOT_SELECT)
+             if session_id:
+                 sd = SESSION_DATA.setdefault(session_id, {})
+                 sd["language"] = nav.get("lang", "en")
+                 SESSION_STATE[session_id] = home
+             return create_api_response(get_menu_data(home, session_id), "menu_system", session_id)
+
          elif type_ == "regular_re_stadium":
              if session_id:
                  if session_id not in SESSION_DATA:
@@ -637,17 +647,31 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
              return create_api_response(content, "menu_system", session_id)
 
     # Khelo India 8th Edition: number clicks (website turns numbered lines into number buttons)
-    if user_query.isdigit() and current_state in ("MENU_KI_MAIN", "MENU_KI_VENUES"):
+    if user_query.isdigit() and current_state in ("MENU_KI_MAIN", "MENU_KI_VENUES", "MENU_KI_HELP"):
+        from bots.ki_data import MAIN_MENU_ITEMS as _KI_MAIN_ITEMS, LANG_BUTTONS as _KI_LANG_BUTTONS
         _ki_n = int(user_query)
         _ki_key = None
-        if current_state == "MENU_KI_MAIN" and 1 <= _ki_n <= 4:
-            _ki_key = f"ki_{_ki_n}"
+        if current_state == "MENU_KI_MAIN":
+            if 1 <= _ki_n <= len(_KI_MAIN_ITEMS):
+                _ki_key = _KI_MAIN_ITEMS[_ki_n - 1][0]
+        elif current_state == "MENU_KI_HELP":
+            if 1 <= _ki_n <= len(_KI_LANG_BUTTONS):
+                _ki_key = _KI_LANG_BUTTONS[_ki_n - 1][0]
+            elif _ki_n == len(_KI_LANG_BUTTONS) + 1:
+                _ki_key = "bot_kheloindia"
         elif 1 <= _ki_n <= 20:
             _ki_key = f"ki_v_{_ki_n}"
         elif current_state == "MENU_KI_VENUES" and _ki_n == 21:
             _ki_key = "bot_kheloindia"
         if _ki_key:
             return await _process_user_query_inner(_ki_key, session_id, phone_number)
+
+    # Sports Mithra: typed "help" / "language" opens Help & Language
+    if (SESSION_DATA.get(session_id, {}) if session_id else {}).get("bot_id") == "khelo_india" and user_query in (
+        "help", "language", "change language", "help & language", "help and language", "languages",
+        "సహాయం", "భాష", "భాష మార్చండి", "सहायता", "भाषा", "भाषा बदलें", "मदद",
+    ):
+        return await _process_user_query_inner("ki_help", session_id, phone_number)
 
     # Khelo India 8th Edition (all bots): typed sport name -> choice buttons / details (bots/ki_data.py)
     if not str(SESSION_STATE.get(session_id, "") if session_id else "").startswith("STATE_WAIT"):
@@ -674,7 +698,10 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
         # "Ambedkar indoor stadium", "Wrestling schedule" -> answered from bots/ki_data.py
         from bots.ki_data import ki_free_answer
         _ki_ctx = _ki_sd.get("bot_id") == "khelo_india" or str(SESSION_STATE.get(session_id, "")).startswith("MENU_KI")
-        _ki_ans = ki_free_answer(raw_query, _ki_lang, _ki_ctx)
+        # Answer in the language the question is typed in (Telugu / Hindi script), else the chosen language
+        from rag.llm_manager import script_language as _script_lang
+        _ki_typed = {"Telugu": "te", "Hindi": "hi"}.get(_script_lang(raw_query) or "", _ki_lang)
+        _ki_ans = ki_free_answer(raw_query, _ki_typed, _ki_ctx)
         if _ki_ans:
             return create_api_response(_ki_ans, "khelo_india", session_id)
         _ki_key = find_sport(raw_query)
@@ -1629,7 +1656,7 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
 
     # Do not treat payment / ID-card / verify flows as CM Cup participation "status"
     if (
-        _bid not in ("regular_trainee", "summer_camp")
+        _bid not in ("regular_trainee", "summer_camp", "khelo_india")
         and any(k in user_query for k in stats_keywords)
         and not any(e in user_query for e in rule_exclusions)
         and not any(k in user_query for k in pay_id_keywords)
@@ -1681,7 +1708,7 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
 
     # 0.6 Registration/Ack Number Link (CM Cup portal — not Summer Camp / Regular Trainee flows)
     _ack_rule_bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
-    if _ack_rule_bid not in ("regular_trainee", "summer_camp"):
+    if _ack_rule_bid not in ("regular_trainee", "summer_camp", "khelo_india"):
         if "acknowledgment number" in user_query or "acknowledgement number" in user_query or "ack number" in user_query or "ack no" in user_query:
             if "what is" in user_query or "download" in user_query or "get" in user_query:
                 return create_api_response(
@@ -2032,7 +2059,7 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
     # 1. Strong Rule Keywords (Born, Birth) - Trigger SQL immediately
     # NOTE: Removed 'rules', 'age', 'limit' to let RAG handle them.
     # CM Cup SQL agent uses views not present in Regular Trainee CSV pack — skip for that bot.
-    if resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp"):
+    if resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp", "khelo_india"):
         if re.search(r"\b(born|birth)\b", original_query, re.IGNORECASE):
             print(f"🤖 Intent: Rule/Age Query (Triggering SQL Agent)")
             try:
@@ -2048,7 +2075,7 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
     # 2. General SQL Intents (Count, List, Who is) - Require a target object (player, sport, etc.)
     sql_intent_pattern = r"(how many|count|total|list|show|who is|what is|find).*(player|registration|venue|match|game|sport|cluster|incharge|hockey|cricket|kabaddi|kho|athletics|volleyball|ball|tennis|cycling|wrestling|karate|taekwondo|gymnastics|swimming|yoga|particip)"
     if (
-        resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp")
+        resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp", "khelo_india")
         and re.search(sql_intent_pattern, original_query, re.IGNORECASE)
     ):
         print(f"🤖 Intent: Complex/Agentic SQL Query")
