@@ -293,7 +293,7 @@ MAIN_MENU_ITEMS = (
 def main_menu(i):
     ask = ("Please select an option:", "దయచేసి ఒక ఎంపికను ఎంచుకోండి:", "कृपया एक विकल्प चुनें:")[i]
     # "# " = centered title, "#### " = centered subtitle on the website (chatbot-Khelo.php / chatbot-cmcup.php)
-    return {"text": f"# {TITLE[i]}\n#### {SUBTITLE[i]}\n{ask}",
+    return {"text": f"# 🏆 {TITLE[i]} 👋\n#### 📅 {SUBTITLE[i]}\n{ask}",
             "buttons": [{"name": names[i], "value": value} for value, names in MAIN_MENU_ITEMS]}
 
 
