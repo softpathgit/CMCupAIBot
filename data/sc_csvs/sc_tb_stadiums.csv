@@ -1,0 +1,10 @@
+id,stadium_name,stdm_img,stdmshort_code,status,regular_status,para_status,created_at
+1,"L.B Stadium",s2.png,LBS,1,1,NULL,"2025-04-07 13:05:52"
+2,"Indoor Stadium, Saroornagar",s8.png,ISS,1,1,1,"2025-04-07 13:06:30"
+3,"Cycling Velodrome",s3.png,CVE,1,1,NULL,"2025-04-07 13:07:10"
+4,"Shooting Range,UoH",s4.png,SRU,1,1,NULL,"2025-04-07 13:08:00"
+5,"SportsComplex, Gachibowli",s5.png,SCG,1,1,NULL,"2025-04-07 13:08:41"
+6,"Gymkhana Grounds",s6.png,GGS,1,1,NULL,"2025-04-07 13:09:25"
+7,"Water Sports, Hussain sagar",s7.png,WSH,1,1,NULL,"2025-04-07 13:10:08"
+8,"KVBR Indoor Stadium",s8.png,KIS,1,1,1,"2025-04-07 13:10:38"
+11,"Test Stadium",NULL,TSTDM,0,0,NULL,"2025-07-11 08:48:33"

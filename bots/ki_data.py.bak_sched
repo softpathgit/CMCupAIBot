@@ -1,0 +1,445 @@
+"""Khelo India Youth Games 2026 (8th Edition, Telangana) - chatbot data.
+
+Source: Sports Authority of Telangana posters (venues + competition schedule).
+Everything the "Your Khelo Telangana Sports Mithra" bot shows, in English,
+Telugu and Hindi. rag/translations.py merges KI_TRANSLATIONS into
+MENU_TRANSLATIONS, so to change the data, edit only this file and restart.
+"""
+
+import datetime as _dt
+from urllib.parse import quote_plus as _q
+
+LANGS = ("en", "te", "hi")
+YEAR, MONTH = 2026, 12
+
+DISTRICTS = {
+    "hyd":  ("Hyderabad", "హైదరాబాద్", "हैदराबाद"),
+    "rr":   ("Rangareddy", "రంగారెడ్డి", "रंगारेड्डी"),
+    "mm":   ("Medchal-Malkajgiri", "మేడ్చల్-మల్కాజ్‌గిరి", "मेडचल-मलकाजगिरी"),
+    "hnk":  ("Hanumakonda", "హనుమకొండ", "हनमकोंडा"),
+    "knr":  ("Karimnagar", "కరీంనగర్", "करीमनगर"),
+    "kmm":  ("Khammam", "ఖమ్మం", "खम्मम"),
+    "mbnr": ("Mahabubnagar", "మహబూబ్‌నగర్", "महबूबनगर"),
+    "nzb":  ("Nizamabad", "నిజామాబాద్", "निज़ामाबाद"),
+}
+MAIN_DISTRICTS = ("hyd", "rr", "mm")
+
+SPORTS = {
+    "archery":       ("Archery", "ఆర్చరీ", "तीरंदाजी"),
+    "athletics":     ("Athletics", "అథ్లెటిక్స్", "एथलेटिक्स"),
+    "badminton":     ("Badminton", "బ్యాడ్మింటన్", "बैडमिंटन"),
+    "basketball":    ("Basketball", "బాస్కెట్‌బాల్", "बास्केटबॉल"),
+    "boxing":        ("Boxing", "బాక్సింగ్", "मुक्केबाजी"),
+    "cycling":       ("Cycling", "సైక్లింగ్", "साइकिलिंग"),
+    "fencing":       ("Fencing", "ఫెన్సింగ్", "फेंसिंग"),
+    "football":      ("Football", "ఫుట్‌బాల్", "फुटबॉल"),
+    "gatka":         ("Gatka", "గట్కా", "गतका"),
+    "gymnastics":    ("Gymnastics", "జిమ్నాస్టిక్స్", "जिम्नास्टिक्स"),
+    "hockey":        ("Hockey", "హాకీ", "हॉकी"),
+    "judo":          ("Judo", "జూడో", "जूडो"),
+    "kabaddi":       ("Kabaddi", "కబడ్డీ", "कबड्डी"),
+    "kalaripayattu": ("Kalaripayattu", "కలరిపయట్టు", "कलारीपयट्टू"),
+    "khokho":        ("Kho Kho", "ఖో-ఖో", "खो-खो"),
+    "mallakhamb":    ("Mallakhamb", "మల్లఖంబ్", "मल्लखंब"),
+    "rowing":        ("Rowing", "రోయింగ్", "रोइंग"),
+    "shooting":      ("Shooting", "షూటింగ్", "निशानेबाजी"),
+    "softball":      ("Softball", "సాఫ్ట్‌బాల్", "सॉफ्टबॉल"),
+    "swimming":      ("Swimming", "స్విమ్మింగ్", "तैराकी"),
+    "tabletennis":   ("Table Tennis", "టేబుల్ టెన్నిస్", "टेबल टेनिस"),
+    "tennis":        ("Tennis", "టెన్నిస్", "टेनिस"),
+    "thangta":       ("Thang-Ta", "థాంగ్-టా", "थांग-ता"),
+    "volleyball":    ("Volleyball", "వాలీబాల్", "वॉलीबॉल"),
+    "weightlifting": ("Weightlifting", "వెయిట్‌లిఫ్టింగ్", "भारोत्तोलन"),
+    "wrestling":     ("Wrestling", "రెజ్లింగ్", "कुश्ती"),
+    "yogasana":      ("Yogasana", "యోగాసనం", "योगासन"),
+}
+
+# (number, district, venue, sports, km from Hyderabad or None)
+VENUES = [
+    (1,  "hyd",  "KVBR Stadium, Yousufguda", ["basketball"], None),
+    (2,  "hyd",  "RRC Indoor Stadium, Secunderabad", ["boxing", "wrestling"], None),
+    (3,  "hyd",  "LB Indoor Stadium, Basheerbagh", ["gatka", "thangta"], None),
+    (4,  "hyd",  "Tennis Complex, LB Stadium", ["tennis"], None),
+    (5,  "hyd",  "Water Sports Facility, Hussain Sagar", ["rowing"], None),
+    (6,  "hyd",  "OU Velodrome (track) & Tukuguda ORR (road)", ["cycling"], None),
+    (7,  "rr",   "Gachibowli Indoor Stadium", ["badminton", "volleyball"], None),
+    (8,  "rr",   "Gachibowli Main Stadium", ["softball"], None),
+    (9,  "rr",   "Gachibowli Hockey Stadium", ["hockey"], None),
+    (10, "rr",   "Gachibowli Aquatic Complex", ["swimming"], None),
+    (11, "rr",   "Saroornagar Indoor Stadium", ["gymnastics", "khokho"], None),
+    (12, "rr",   "SATG Shooting Range, HCU", ["shooting"], None),
+    (13, "rr",   "PJR Indoor Stadium, Chandanagar", ["kalaripayattu", "yogasana"], None),
+    (14, "rr",   "Sreenidhi Deccan Football Club", ["football"], None),
+    (15, "mm",   "TGSS, Hakimpet", ["mallakhamb", "weightlifting", "fencing"], None),
+    (16, "hnk",  "JN Stadium", ["athletics"], 135),
+    (17, "knr",  "Ambedkar Indoor Stadium", ["judo"], 150),
+    (18, "kmm",  "Sardar Patel Stadium", ["archery"], 180),
+    (19, "mbnr", "Indoor Stadium", ["kabaddi"], 90),
+    (20, "nzb",  "Navya Bharati Global School", ["tabletennis"], 150),
+]
+
+# What to search on Google Maps for each venue (edit here if a pin is wrong)
+MAPQ = {
+    1: "KVBR Indoor Stadium, Yousufguda, Hyderabad",
+    2: "RRC Indoor Stadium, Secunderabad",
+    3: "LB Stadium, Basheerbagh, Hyderabad",
+    4: "Tennis Complex, LB Stadium, Hyderabad",
+    5: "Hussain Sagar, Hyderabad",
+    6: "Osmania University Velodrome, Hyderabad",
+    7: "Gachibowli Indoor Stadium, Hyderabad",
+    8: "GMC Balayogi Athletic Stadium, Gachibowli, Hyderabad",
+    9: "Gachibowli Hockey Stadium, Hyderabad",
+    10: "Gachibowli Aquatic Complex, Hyderabad",
+    11: "Saroornagar Indoor Stadium, Hyderabad",
+    12: "Shooting Range, University of Hyderabad, Gachibowli",
+    13: "PJR Indoor Stadium, Chandanagar, Hyderabad",
+    14: "Sreenidhi Deccan Football Club, Hyderabad",
+    15: "Telangana Sports School, Hakimpet",
+    16: "JNS Stadium, Hanumakonda",
+    17: "Ambedkar Stadium, Karimnagar",
+    18: "Sardar Patel Stadium, Khammam",
+    19: "Indoor Stadium, Mahabubnagar",
+    20: "Navya Bharati Global School, Nizamabad",
+}
+
+# Competition schedule (December 2026): sport -> [(first day, last day, part)]
+SCHEDULE = {
+    "basketball":    [(11, 16, None)],
+    "boxing":        [(12, 16, None)],
+    "wrestling":     [(19, 22, None)],
+    "thangta":       [(13, 15, None)],
+    "gatka":         [(19, 21, None)],
+    "tennis":        [(17, 21, None)],
+    "rowing":        [(12, 16, None)],
+    "cycling":       [(11, 13, "track"), (21, 22, "road")],
+    "badminton":     [(12, 15, None)],
+    "volleyball":    [(18, 22, None)],
+    "softball":      [(17, 21, None)],
+    "hockey":        [(12, 18, None)],
+    "swimming":      [(12, 16, None)],
+    "gymnastics":    [(11, 15, None)],
+    "khokho":        [(18, 22, None)],
+    "shooting":      [(16, 21, None)],
+    "yogasana":      [(12, 15, None)],
+    "kalaripayattu": [(19, 21, None)],
+    "football":      [(12, 21, None)],
+    "weightlifting": [(12, 16, None)],
+    "fencing":       [(11, 15, None)],
+    "mallakhamb":    [(19, 22, None)],
+    "athletics":     [(18, 21, None)],
+    "judo":          [(17, 20, None)],
+    "archery":       [(17, 20, None)],
+    "kabaddi":       [(17, 21, None)],
+    "tabletennis":   [(13, 17, None)],
+}
+
+BOT_NAME = ("Your Khelo Telangana Sports Mithra",
+            "మీ ఖేలో తెలంగాణ స్పోర్ట్స్ మిత్ర",
+            "आपका खेलो तेलंगाना स्पोर्ट्स मित्र")
+
+L = {
+    "head": ("Khelo India Youth Games 2026 (8th Edition)",
+             "ఖేలో ఇండియా యూత్ గేమ్స్ 2026 (8వ ఎడిషన్)",
+             "खेलो इंडिया यूथ गेम्स 2026 (8वां संस्करण)"),
+    "venues": ("Venues (20)", "వేదికలు (20)", "स्थान (20)"),
+    "disc": ("Disciplines (27)", "క్రీడా విభాగాలు (27)", "खेल विधाएं (27)"),
+    "sched": ("Competition Schedule", "పోటీల షెడ్యూల్", "प्रतियोगिता कार्यक्रम"),
+    "dates": ("📅 11–22 December 2026 · Telangana",
+              "📅 11–22 డిసెంబర్ 2026 · తెలంగాణ",
+              "📅 11–22 दिसंबर 2026 · तेलंगाना"),
+    "opening": ("🎉 Opening Ceremony: 11 December 2026 · LB Stadium",
+                "🎉 ప్రారంభోత్సవం: 11 డిసెంబర్ 2026 · LB స్టేడియం",
+                "🎉 उद्घाटन समारोह: 11 दिसंबर 2026 · LB स्टेडियम"),
+    "closing": ("🏁 Closing Ceremony: 22 December 2026 · Gachibowli Stadium",
+                "🏁 ముగింపు వేడుక: 22 డిసెంబర్ 2026 · గచ్చిబౌలి స్టేడియం",
+                "🏁 समापन समारोह: 22 दिसंबर 2026 · गाचीबौली स्टेडियम"),
+    "other": ("Other host districts", "ఇతర ఆతిథ్య జిల్లాలు", "अन्य मेज़बान जिले"),
+    "month": ("Dec", "డిసెంబర్", "दिसंबर"),
+    "month_full": ("December", "డిసెంబర్", "दिसंबर"),
+    "day": ("day", "రోజు", "दिन"),
+    "days": ("days", "రోజులు", "दिन"),
+    "track": ("Track", "ట్రాక్", "ट्रैक"),
+    "road": ("Road", "రోడ్", "रोड"),
+    "venue": ("Venue", "వేదిక", "स्थान"),
+    "district": ("District", "జిల్లా", "जिला"),
+    "starts": ("Starts", "ప్రారంభం", "शुरुआत"),
+    "ends": ("Ends", "ముగింపు", "समाप्ति"),
+    "dur": ("Duration", "వ్యవధి", "अवधि"),
+    "wd": (("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"),
+           ("సోమవారం", "మంగళవారం", "బుధవారం", "గురువారం", "శుక్రవారం", "శనివారం", "ఆదివారం"),
+           ("सोमवार", "मंगलवार", "बुधवार", "गुरुवार", "शुक्रवार", "शनिवार", "रविवार")),
+    "km": ("{km} km from Hyderabad", "హైదరాబాద్ నుండి {km} కి.మీ", "हैदराबाद से {km} किमी"),
+    "map": ("📍 Get directions (Google Maps)", "📍 దారి చూపించు (Google Maps)", "📍 रास्ता देखें (Google Maps)"),
+    "hint": ("💡 Type a sport name (e.g. *Basketball*) to see its venue and schedule.",
+             "💡 క్రీడ పేరు టైప్ చేయండి (ఉదా. *బాస్కెట్‌బాల్*) — వేదిక, షెడ్యూల్ కనిపిస్తాయి.",
+             "💡 खेल का नाम टाइप करें (जैसे *बास्केटबॉल*) — स्थान और कार्यक्रम दिखेगा।"),
+    "pick_venue": ("Select a venue to see its games and schedule:",
+                   "ఆటలు, షెడ్యూల్ చూడటానికి వేదికను ఎంచుకోండి:",
+                   "खेल और कार्यक्रम देखने के लिए स्थान चुनें:"),
+    "games": ("Games & schedule", "ఆటలు & షెడ్యూల్", "खेल और कार्यक्रम"),
+    "pick_disc": ("Select a discipline to see its venue and schedule:",
+                  "వేదిక మరియు షెడ్యూల్ చూడటానికి ఒక క్రీడను ఎంచుకోండి:",
+                  "स्थान और कार्यक्रम देखने के लिए एक खेल चुनें:"),
+    "back": ("⬅️ Back", "⬅️ వెనక్కి", "⬅️ वापस"),
+    "back_hint": ("⬅️ Tap *Venues* again to pick another venue.",
+                  "⬅️ మరో వేదిక కోసం మళ్లీ *వేదికలు* నొక్కండి.",
+                  "⬅️ दूसरा स्थान चुनने के लिए फिर से *स्थान* दबाएँ।"),
+    "choose": ("Which **{sport}** details do you want?",
+               "మీకు ఏ **{sport}** వివరాలు కావాలి?",
+               "आपको कौन-सी **{sport}** जानकारी चाहिए?"),
+    "btn_ki": ("🏅 Khelo India 2026 – {sport}", "🏅 ఖేలో ఇండియా 2026 – {sport}", "🏅 खेलो इंडिया 2026 – {sport}"),
+    "btn_rt": ("🏋️ Regular Trainee – {sport}", "🏋️ రెగ్యులర్ ట్రైనీ – {sport}", "🏋️ नियमित प्रशिक्षु – {sport}"),
+    "rt_none": ("ℹ️ No Regular Trainee details found for **{sport}**. Try *Regular Trainee → Disciplines*.",
+                "ℹ️ **{sport}** కోసం రెగ్యులర్ ట్రైనీ వివరాలు లేవు. *రెగ్యులర్ ట్రైనీ → క్రీడా శాఖలు* చూడండి.",
+                "ℹ️ **{sport}** के लिए नियमित प्रशिक्षु जानकारी नहीं मिली। *नियमित प्रशिक्षु → खेल* देखें।"),
+    "foot": ("ℹ️ Source: Sports Authority of Telangana. Check kheloindia.gov.in for updates.",
+             "ℹ️ మూలం: స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ. తాజా సమాచారం కోసం kheloindia.gov.in చూడండి.",
+             "ℹ️ स्रोत: स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना। ताज़ा जानकारी के लिए kheloindia.gov.in देखें।"),
+}
+
+
+# ---------------------------------------------------------------- helpers
+def _lang_index(lang):
+    return {"en": 0, "english": 0, "te": 1, "telugu": 1, "hi": 2, "hindi": 2}.get((lang or "en").lower(), 0)
+
+
+def _venue_of(sport):
+    """(number, venue, district, km) of the venue where a sport is held."""
+    for n, d, venue, sports, km in VENUES:
+        if sport in sports:
+            return n, venue, d, km
+    return None, "", "", None
+
+
+def _dates(sport, i):
+    """Short form: '11–16 Dec (6 days)'."""
+    parts = []
+    for start, end, part in SCHEDULE[sport]:
+        n = end - start + 1
+        span = f"{start}–{end} {L['month'][i]}" if n > 1 else f"{start} {L['month'][i]}"
+        span += f" ({n} {L['days'][i] if n > 1 else L['day'][i]})"
+        parts.append(f"{L[part][i]}: {span}" if part else span)
+    return ", ".join(parts)
+
+
+def _full_date(day, i):
+    """'Friday, 11 December 2026'."""
+    wd = L["wd"][i][_dt.date(YEAR, MONTH, day).weekday()]
+    return f"{wd}, {day} {L['month_full'][i]} {YEAR}"
+
+
+def _maps_line(num, i):
+    for n, d, venue, sports, km in VENUES:
+        if n == num:
+            q = MAPQ.get(n, f"{venue}, {DISTRICTS[d][0]}, Telangana")
+            url = "https://www.google.com/maps/dir/?api=1&destination=" + _q(q, safe="")
+            return f"[{L['map'][i]}]({url})"
+    return ""
+
+
+# ---------------------------------------------------------------- menu pages
+def main_menu(i):
+    names = (("1. Venues", "2. Disciplines", "3. Schedule", "4. Switch Bot"),
+             ("1. వేదికలు", "2. క్రీడా విభాగాలు", "3. షెడ్యూల్", "4. బాట్ మార్చండి"),
+             ("1. स्थान", "2. खेल विधाएं", "3. कार्यक्रम", "4. बॉट बदलें"))[i]
+    ask = ("Please select an option (1–4):", "దయచేసి ఒక ఎంపికను ఎంచుకోండి (1–4):", "कृपया एक विकल्प चुनें (1–4):")[i]
+    return {"text": f"🏅 **{BOT_NAME[i]}** 👋\n\n{ask}",
+            "buttons": [{"name": nm, "value": f"ki_{k}"} for k, nm in enumerate(names, 1)]}
+
+
+def venues_text(i):
+    lines = [f"🏟️ **{L['head'][i]} – {L['venues'][i]}**", L["dates"][i], ""]
+    for dkey in MAIN_DISTRICTS:
+        lines.append(f"📍 **{DISTRICTS[dkey][i]}**")
+        for n, d, venue, sports, km in VENUES:
+            if d == dkey:
+                lines.append(f"• {venue} – {', '.join(SPORTS[s][i] for s in sports)}")
+        lines.append("")
+    lines.append(f"📍 **{L['other'][i]}**")
+    for n, d, venue, sports, km in VENUES:
+        if d not in MAIN_DISTRICTS:
+            lines.append(f"• {DISTRICTS[d][i]} – {venue} – "
+                         f"{', '.join(SPORTS[s][i] for s in sports)} ({km} km)")
+    lines += ["", L["foot"][i]]
+    return "\n".join(lines)
+
+
+def disciplines_text(i):
+    lines = [f"🏅 **{L['head'][i]} – {L['disc'][i]}**", L["dates"][i], ""]
+    for k in sorted(SPORTS, key=lambda s: SPORTS[s][0]):
+        n, venue, d, km = _venue_of(k)
+        lines.append(f"• **{SPORTS[k][i]}** – {venue}, {DISTRICTS[d][i]}")
+    lines += ["", L["hint"][i], L["foot"][i]]
+    return "\n".join(lines)
+
+
+def schedule_text(i):
+    lines = [f"📅 **{L['head'][i]} – {L['sched'][i]}**", "",
+             L["opening"][i], L["closing"][i], ""]
+    groups = [(DISTRICTS[d][i], (d,)) for d in MAIN_DISTRICTS]
+    groups.append((L["other"][i], tuple(k for k in DISTRICTS if k not in MAIN_DISTRICTS)))
+    for title, dkeys in groups:
+        lines.append(f"📍 **{title}**")
+        for n, d, venue, sports, km in VENUES:
+            if d in dkeys:
+                for s in sports:
+                    where = f" ({DISTRICTS[d][i]})" if d not in MAIN_DISTRICTS else ""
+                    lines.append(f"• {SPORTS[s][i]}{where} – {_dates(s, i)}")
+        lines.append("")
+    lines += [L["hint"][i], L["foot"][i]]
+    return "\n".join(lines)
+
+
+MENU_KI_VENUES = "MENU_KI_VENUES"
+
+
+def venue_menu(i):
+    """Venues as buttons (value ki_v_<number>) plus Back."""
+    buttons = [{"name": f"{n}. {venue} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
+               for n, d, venue, sports, km in VENUES]
+    buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
+    text = f"🏟️ **{L['head'][i]} – {L['venues'][i]}**\n{L['dates'][i]}\n\n{L['pick_venue'][i]}"
+    return {"text": text, "buttons": buttons}
+
+
+MENU_KI_DISCIPLINES = "MENU_KI_DISCIPLINES"
+
+
+def disciplines_menu(i):
+    """Disciplines as buttons (value ki_sport_<key>) plus Back."""
+    buttons = [{"name": SPORTS[k][i], "value": f"ki_sport_{k}"}
+               for k in sorted(SPORTS, key=lambda s: SPORTS[s][0])]
+    buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
+    text = f"🏅 **{L['head'][i]} – {L['disc'][i]}**\n{L['dates'][i]}\n\n{L['pick_disc'][i]}"
+    return {"text": text, "buttons": buttons}
+
+
+def venue_detail_text(num, i):
+    """Games at venue <num> with their dates + Google Maps directions."""
+    for n, d, venue, sports, km in VENUES:
+        if n == num:
+            lines = [f"🏟️ **{venue}**", f"📍 {DISTRICTS[d][i]}"]
+            if km:
+                lines.append("🚗 " + L["km"][i].format(km=km))
+            lines += ["", f"🏅 **{L['games'][i]}**"]
+            for s in sports:
+                lines.append(f"• **{SPORTS[s][i]}** – {_dates(s, i)}")
+            lines += ["", _maps_line(n, i), "", L["back_hint"][i], L["foot"][i]]
+            return "\n".join(lines)
+    return ""
+
+
+# ---------------------------------------------------------------- typed sport name
+ALIASES = {
+    "basketball": ["basket ball"],
+    "football": ["foot ball", "soccer"],
+    "volleyball": ["volley ball"],
+    "softball": ["soft ball"],
+    "tabletennis": ["table tennis", "ping pong"],
+    "weightlifting": ["weight lifting"],
+    "khokho": ["kho kho"],
+    "thangta": ["thang ta"],
+    "kalaripayattu": ["kalari", "kalaripayatu"],
+    "yogasana": ["yoga", "yogasan"],
+    "mallakhamb": ["mallakhamba", "malkhamb"],
+    "athletics": ["athletic", "atheletics", "atheletic", "track and field"],
+    "kabaddi": ["kabadi"],
+    "cycling": ["cycle"],
+    "swimming": ["swim"],
+    "wrestling": ["wrestle", "kushti"],
+    "gymnastics": ["gym"],
+    "shooting": ["shoot"],
+    "badminton": ["shuttle"],
+}
+
+_SKIP = set(" -._") | {chr(0x200C), chr(0x200D)}  # spaces, dashes, zero-width joiners
+
+
+def _norm(text):
+    return "".join(ch for ch in (text or "").lower() if ch not in _SKIP)
+
+
+_ALIAS_INDEX = sorted(
+    {(_norm(a), k) for k, names in SPORTS.items() for a in list(names) + ALIASES.get(k, [])},
+    key=lambda x: -len(x[0]),
+)  # longest first, so "table tennis" wins over "tennis"
+
+
+def find_sport(query):
+    q = _norm(query)
+    if not q:
+        return None
+    for alias, key in _ALIAS_INDEX:
+        if alias and alias in q:
+            return key
+    return None
+
+
+def ki_is_khelo_query(query):
+    """True if the user mentions Khelo India (English, Telugu or Hindi)."""
+    q = _norm(query)
+    return any(k in q for k in ("khelo", "kiyg", "ఖేలో", "खेलो"))
+
+
+def ki_sport_answer(query, lang="en"):
+    """Venue, district, start date, end date, number of days (2026) + Google Maps for a sport."""
+    key = find_sport(query)
+    if not key:
+        return None
+    i = _lang_index(lang)
+    n, venue, d, km = _venue_of(key)
+    lines = [f"🏅 **{SPORTS[key][i]}** – {L['head'][i]}", "",
+             f"🏟️ **{L['venue'][i]}:** {venue}",
+             f"📍 **{L['district'][i]}:** {DISTRICTS[d][i]}"]
+    if km:
+        lines.append("🚗 " + L["km"][i].format(km=km))
+    for start, end, part in SCHEDULE[key]:
+        days = end - start + 1
+        tag = f" ({L[part][i]})" if part else ""
+        lines += ["",
+                  f"🗓️ **{L['starts'][i]}{tag}:** {_full_date(start, i)}",
+                  f"🏁 **{L['ends'][i]}{tag}:** {_full_date(end, i)}",
+                  f"⏱️ **{L['dur'][i]}{tag}:** {days} {L['days'][i] if days > 1 else L['day'][i]}"]
+    lines += ["", _maps_line(n, i), "", L["foot"][i]]
+    return "\n".join(lines)
+
+
+def ki_choice_menu(key, lang="en"):
+    """Two buttons: Khelo India details or Regular Trainee details for this sport."""
+    i = _lang_index(lang)
+    sport = SPORTS[key][i]
+    return {
+        "text": L["choose"][i].format(sport=sport),
+        "buttons": [
+            {"name": L["btn_ki"][i].format(sport=sport), "value": f"ki_sport_{key}"},
+            {"name": L["btn_rt"][i].format(sport=sport), "value": f"rt_sport_{key}"},
+        ],
+    }
+
+
+def ki_rt_none(key, lang="en"):
+    i = _lang_index(lang)
+    return L["rt_none"][i].format(sport=SPORTS[key][i])
+
+
+# ---------------------------------------------------------------- all texts
+KI_TRANSLATIONS = {}
+for _i, _lang in enumerate(LANGS):
+    KI_TRANSLATIONS[("MENU_KI_MAIN", _lang)] = main_menu(_i)
+    KI_TRANSLATIONS[("TXT_KI_VENUES", _lang)] = {"text": venues_text(_i), "buttons": []}
+    KI_TRANSLATIONS[("TXT_KI_DISCIPLINES", _lang)] = {"text": disciplines_text(_i), "buttons": []}
+    KI_TRANSLATIONS[("TXT_KI_SCHEDULE", _lang)] = {"text": schedule_text(_i), "buttons": []}
+    KI_TRANSLATIONS[(MENU_KI_VENUES, _lang)] = venue_menu(_i)
+    KI_TRANSLATIONS[(MENU_KI_DISCIPLINES, _lang)] = disciplines_menu(_i)
+    for _v in VENUES:
+        KI_TRANSLATIONS[(f"TXT_KI_VENUE_{_v[0]}", _lang)] = {"text": venue_detail_text(_v[0], _i), "buttons": []}
+
+
+if __name__ == "__main__":
+    # Check + preview: python3 -m bots.ki_data
+    in_venues = {s for v in VENUES for s in v[3]}
+    assert len(SPORTS) == 27, f"expected 27 sports, found {len(SPORTS)}"
+    assert set(SPORTS) == in_venues == set(SCHEDULE), "sports, venues and schedule do not match"
+    print(ki_choice_menu("athletics"))
+    print(ki_sport_answer("atheletics"))
+    print("OK: 27 sports, 20 venues, schedule complete")

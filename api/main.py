@@ -19,7 +19,22 @@ if PROJECT_ROOT not in sys.path:
 # 2. Imports
 # --------------------------------------------------
 from rag.chain import get_rag_chain
+from rag.bot_paths import location_data_path
 from rag.translations import get_translation, MENU_TRANSLATIONS
+from rag.bot_context import bot_context
+from bots.registry import BOT_PROFILES, resolve_session_bot_id, get_bot_profile
+from bots.menu_state import *
+from bots.menu_maps import lookup_nav, resolve_parent_for_back
+from bots.regular_trainee_flow import (
+    build_stadium_menu,
+    try_handle_re_digit_menu,
+    try_answer_regular_trainee_nl,
+)
+from bots.summer_camp_flow import (
+    build_sc_stadium_menu,
+    try_answer_summer_camp_nl,
+    try_handle_sc_digit_menu,
+)
 from rag.sql_queries import (
     get_participation_stats, 
     get_fixture_details, 
@@ -64,6 +79,7 @@ class ChatRequest(BaseModel):
     query: str
     session_id: Optional[str] = None  # Added for memory
     language: Optional[str] = None    # Optional: "en", "te", "hi" - dynamically set/override language
+    bot_id: Optional[str] = None     # Optional: cmcup | regular_trainee | summer_camp (seeds session)
 
 class WhatsAppChatRequest(BaseModel):
     user_message: Optional[str] = None
@@ -78,8 +94,8 @@ class WhatsAppChatRequest(BaseModel):
     waId: Optional[str] = None    # Alias (WhatsApp ID)
     sender: Optional[str] = None  # Alias
 
-# Global RAG Cache (Lazy Loaded)
-rag_chain = None
+# Lazy RAG chains keyed by (qdrant collection, prompt profile)
+_rag_chain_cache: dict[tuple[str, str], object] = {}
 
 # In-Memory Chat History: {session_id: [(user, bot), ...]}
 CHAT_SESSIONS = {}
@@ -88,157 +104,61 @@ CHAT_SESSIONS = {}
 SESSION_STATE = {} # {session_id: current_state_str}
 SESSION_DATA = {} # {session_id: {key: val, "language": "en" (default)}}
 
-# MENU CONSTANTS
-MENU_MAIN = "MAIN_MENU"
-MENU_REG_FAQ = "MENU_REG_FAQ"           # 1. Registration FAQ
-MENU_DISCIPLINES = "MENU_DISCIPLINES"
 
-MENU_SCHEDULE = "MENU_SCHEDULE"         # 3. Schedules
-MENU_VENUES = "MENU_VENUES"             # 4. Venues
-MENU_OFFICERS = "MENU_OFFICERS"         # 5. Officers
-MENU_PLAYER_STATUS = "MENU_PLAYER_STATUS" # 6. Player Details
-MENU_MEDALS = "MENU_MEDALS"             # 7. Medal Tally
-MENU_HELPDESK = "MENU_HELPDESK"         # 8. Helpdesk
-MENU_LANGUAGE = "MENU_LANGUAGE"         # 9. Language
-
-# INTERMEDIATE GROUP MENUS
-MENU_GROUP_SPORTS = "MENU_GROUP_SPORTS"   # Sports & Matches
-MENU_GROUP_VENUES = "MENU_GROUP_VENUES"   # Venues & Officials
-MENU_GROUP_HELP = "MENU_GROUP_HELP"       # Help & Language
-
-# SUB-MENUS FOR OFFICERS
-MENU_OFFICERS_DISTRICT = "MENU_OFFICERS_DISTRICT"
-MENU_OFFICERS_CLUSTER = "MENU_OFFICERS_CLUSTER"
-
-# SUB-INTERACTION STATES (Waiting for input)
-STATE_WAIT_PHONE = "STATE_WAIT_PHONE"
-STATE_WAIT_ACK = "STATE_WAIT_ACK"
-STATE_WAIT_LOCATION = "STATE_WAIT_LOCATION"
-STATE_WAIT_SPORT_SCHEDULE = "STATE_WAIT_SPORT_SCHEDULE"
-STATE_WAIT_SPORT_RULES = "STATE_WAIT_SPORT_RULES"
-STATE_WAIT_SPORT_AGE = "STATE_WAIT_SPORT_AGE"
-STATE_WAIT_DIST_OFFICER = "STATE_WAIT_DIST_OFFICER" # Deprecated/Old
-STATE_WAIT_VENUE_CLUSTER = "STATE_WAIT_VENUE_CLUSTER"
-STATE_WAIT_VENUE_MANDAL = "STATE_WAIT_VENUE_MANDAL"
-STATE_WAIT_VENUE_ASSEMBLY = "STATE_WAIT_VENUE_ASSEMBLY"
-STATE_WAIT_VENUE_DISTRICT = "STATE_WAIT_VENUE_DISTRICT"
-
-# GLOBAL NAVIGATION MAP
-GLOBAL_NAV_MAP = {
-    # 1. Registration
-    "1.1": {"type": "text", "key": "TXT_REG_HOWTO"},
-    "1.2": {"type": "text", "key": "TXT_REG_RULES"},
-    "1.3": {"type": "text", "key": "TXT_REG_DOCS"},
-    "1.4": {"type": "text", "key": "TXT_REG_STATUS"},
-    "1.5": {"type": "text", "key": "TXT_REG_FKQ"},
-    
-    # 2. Sports
-    "2.1": {"type": "menu", "target": MENU_DISCIPLINES},
-    "2.2": {"type": "menu", "target": MENU_SCHEDULE},
-    "2.3": {"type": "menu", "target": MENU_MEDALS},
-    
-    # 2.2 Schedule Sub-menu
-    "2.2.1": {"type": "text", "key": "TXT_TOURNAMENT_SCHEDULE"},
-    "2.2.2": {"type": "state_prompt", "target": STATE_WAIT_SPORT_SCHEDULE, "msg": "key:TXT_SCHEDULE_GAME_SEARCH_PROMPT"}, # Special Handling logic needed for msg=key:? Or just make logic handle it?
-    # Actually, logic at line 625 handles 'msg' as raw text. I should change 'msg' to 'key' implies logic change.
-    # Line 635: return create_api_response(msg...
-    # I cannot easily change logic for state_prompt cleanly without changing the handler.
-    # Let's use 'key' for state_prompt too?
-    # Handler for state_prompt (line 633):
-    # msg = nav["msg"]
-    # So I must update handler too if I want to use key.
-    
-    # Let's stick to updating GLOBAL_NAV to use 'key' where 'type' param allows it, BUT line 633 doesn't check 'key'.
-    # I will modify the handler logic in next step. For now, I put "key" here and will update handler.
-    
-    "2.2.2": {"type": "state_prompt", "target": STATE_WAIT_SPORT_SCHEDULE, "key": "TXT_SCHEDULE_GAME_SEARCH_PROMPT"},
-
-    # 3. Venues (New Structure)
-    # 3. Venues (New Structure)
-    "venue_cluster": {"type": "state_prompt", "target": STATE_WAIT_VENUE_CLUSTER, "key": "TXT_VENUE_SEARCH_CLUSTER"},
-    "venue_mandal": {"type": "state_prompt", "target": STATE_WAIT_VENUE_MANDAL, "key": "TXT_VENUE_SEARCH_MANDAL"},
-    "venue_assembly": {"type": "state_prompt", "target": STATE_WAIT_VENUE_ASSEMBLY, "key": "TXT_VENUE_SEARCH_ASSEMBLY"},
-    "venue_district": {"type": "state_prompt", "target": STATE_WAIT_VENUE_DISTRICT, "key": "TXT_VENUE_SEARCH_DISTRICT"},
-    "venue_state": {"type": "text", "key": "TXT_VENUE_STATE_INFO"},
-
-    # Old keys kept for safety or if directly typed
-    "3.1": {"type": "menu", "target": MENU_VENUES}, 
-    "3.2": {"type": "menu_with_state", "target": "MENU_OFFICERS_DISTRICT", "state": STATE_WAIT_DIST_OFFICER},
-    "3.3": {"type": "menu_with_state", "target": "MENU_OFFICERS_CLUSTER", "state": "STATE_WAIT_CLUSTER_INCHARGE"},
-    "3.4": {"type": "menu_with_state", "target": "MENU_OFFICERS_MANDAL", "state": "STATE_WAIT_MANDAL_INCHARGE"},
-
-    # 4. Player Status
-    "4.1": {"type": "state_prompt", "target": STATE_WAIT_PHONE, "key": "TXT_PLAYER_STATUS_PHONE_PROMPT"},
-    "4.2": {"type": "state_prompt", "target": STATE_WAIT_ACK, "key": "TXT_PLAYER_STATUS_ACK_PROMPT"},
-
-    # 5. Help
-    "5.1": {"type": "text", "key": "TXT_HELPLINE_ANSWER"},
-    "5.2": {"type": "text", "key": "TXT_EMAIL_ANSWER"},
-    "5.3": {"type": "menu", "target": MENU_LANGUAGE},
-}
-STATE_WAIT_CLUSTER_INCHARGE = "STATE_WAIT_CLUSTER_INCHARGE"
-STATE_WAIT_MANDAL_INCHARGE = "STATE_WAIT_MANDAL_INCHARGE"
-
-MENU_DISCIPLINES_LEVEL = "MENU_DISCIPLINES_LEVEL"
-MENU_DISCIPLINES_CATEGORY = "MENU_DISCIPLINES_CATEGORY"
-MENU_SELECT_SPORT = "MENU_SELECT_SPORT"
-MENU_GAME_OPTIONS = "MENU_GAME_OPTIONS"
-MENU_SCHEDULE_GAME_SEARCH = "MENU_SCHEDULE_GAME_SEARCH"
-
-PARENT_MAP = {
-    MENU_REG_FAQ: MENU_MAIN,
-    MENU_DISCIPLINES: MENU_MAIN,
-    MENU_SCHEDULE: MENU_MAIN,
-    MENU_VENUES: MENU_MAIN,
-    MENU_OFFICERS: MENU_MAIN,
-    MENU_PLAYER_STATUS: MENU_MAIN,
-    MENU_MEDALS: MENU_MAIN,
-    MENU_HELPDESK: MENU_MAIN,
-    MENU_LANGUAGE: MENU_MAIN,
-    
-    # Sub-states
-    STATE_WAIT_PHONE: MENU_PLAYER_STATUS, # Back to Player Status menu
-    STATE_WAIT_ACK: MENU_PLAYER_STATUS,
-    STATE_WAIT_LOCATION: MENU_VENUES,     # Back to Venues menu
-    STATE_WAIT_SPORT_SCHEDULE: MENU_SCHEDULE,
-    STATE_WAIT_SPORT_RULES: MENU_MAIN, # Or relevant parent
-    STATE_WAIT_DIST_OFFICER: MENU_GROUP_VENUES,
-    STATE_WAIT_CLUSTER_INCHARGE: MENU_GROUP_VENUES,
-    STATE_WAIT_MANDAL_INCHARGE: MENU_GROUP_VENUES,
-    
-    # New Venue States Back Pointers
-    STATE_WAIT_VENUE_CLUSTER: MENU_GROUP_VENUES,
-    STATE_WAIT_VENUE_MANDAL: MENU_GROUP_VENUES,
-    STATE_WAIT_VENUE_ASSEMBLY: MENU_GROUP_VENUES,
-    STATE_WAIT_VENUE_DISTRICT: MENU_GROUP_VENUES,
-    
-    MENU_DISCIPLINES_LEVEL: MENU_MAIN,
-    MENU_SELECT_SPORT: MENU_DISCIPLINES,  # Back to Level Selection
-    MENU_GAME_OPTIONS: MENU_SELECT_SPORT, # Back to Sport List
-    MENU_SCHEDULE_GAME_SEARCH: MENU_SCHEDULE, # Back to Schedules Menu
-
-    # Officers Sub-menus
-    MENU_OFFICERS_DISTRICT: MENU_GROUP_VENUES,
-    MENU_OFFICERS_CLUSTER: MENU_GROUP_VENUES,
-
-    # Intermediate Groups Back Pointers
-    MENU_GROUP_SPORTS: MENU_MAIN,
-    MENU_GROUP_VENUES: MENU_MAIN,
-    MENU_GROUP_HELP: MENU_MAIN,
-}
+import threading as _rag_threading
+import time as _rag_time
+_rag_chain_lock = _rag_threading.Lock()
+_rag_chain_failed: dict[tuple[str, str], tuple[float, str]] = {}  # key -> (time, error)
+_RAG_RETRY_SECONDS = 60
 
 
-def get_or_init_rag_chain():
-    """
-    Lazy-load RAG chain.
-    This prevents Render startup timeout.
-    """
-    global rag_chain
-    if rag_chain is None:
-        print("🧠 Initializing RAG chain (lazy)...")
-        rag_chain = get_rag_chain()
-        print("✅ RAG chain initialized")
-    return rag_chain
+def _init_rag_chain_for(prof):
+    """Build (once) and cache the RAG chain for a bot profile. Failures are remembered for 60s
+    so a missing collection doesn't make every query wait on a fresh initialisation."""
+    key = (prof.qdrant_collection, prof.prompt_key)
+    chain = _rag_chain_cache.get(key)
+    if chain is not None:
+        return chain
+    with _rag_chain_lock:
+        chain = _rag_chain_cache.get(key)
+        if chain is not None:
+            return chain
+        failed = _rag_chain_failed.get(key)
+        if failed and _rag_time.time() - failed[0] < _RAG_RETRY_SECONDS:
+            raise RuntimeError(failed[1])
+        print(f"🧠 Initializing RAG chain for collection={prof.qdrant_collection!r}...")
+        try:
+            chain = get_rag_chain(collection_name=prof.qdrant_collection, prompt_key=prof.prompt_key)
+        except Exception as e:
+            _rag_chain_failed[key] = (_rag_time.time(), str(e))
+            print(f"⚠️ RAG chain for {prof.qdrant_collection!r} not available: {e}")
+            raise
+        _rag_chain_failed.pop(key, None)
+        _rag_chain_cache[key] = chain
+        print(f"✅ RAG chain ready for {prof.qdrant_collection!r}")
+        return chain
+
+
+def get_or_init_rag_chain(session_id: Optional[str] = None):
+    """RAG chain for the session's bot (collection + prompt profile), built once and reused."""
+    sess = SESSION_DATA.get(session_id, {}) if session_id else {}
+    return _init_rag_chain_for(get_bot_profile(resolve_session_bot_id(sess)))
+
+
+@app.on_event("startup")
+def _warm_up_rag_chains():
+    """Build every bot's RAG chain when the server starts (before "Application startup complete"),
+    so no question has to wait for initialisation later."""
+    seen = set()
+    for prof in BOT_PROFILES.values():
+        key = (prof.qdrant_collection, prof.prompt_key)
+        if key in seen:
+            continue
+        seen.add(key)
+        try:
+            _init_rag_chain_for(prof)
+        except Exception:
+            pass  # already logged; retried on demand after 60s
 
 # --------------------------------------------------
 # 6. Helpers & Menu Content
@@ -251,7 +171,7 @@ def search_cluster_incharge_helper(user_query):
     Searches for the cluster name using fuzzy matching.
     """
     try:
-        file_path = "data/new data/Mandal_Incharges_Cleaned.txt"
+        file_path = location_data_path("Mandal_Incharges_Cleaned.txt")
         if not os.path.exists(file_path):
             return "⚠️ Data file not found."
             
@@ -562,6 +482,13 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     """
     Unified Logic Handler: Menu -> SQL -> RAG
     """
+    sess = SESSION_DATA.get(session_id, {}) if session_id else {}
+    bid = resolve_session_bot_id(sess)
+    with bot_context(bid):
+        return await _process_user_query_inner(raw_query, session_id, phone_number)
+
+
+async def _process_user_query_inner(raw_query: str, session_id: str = None, phone_number: str = None):
     user_query = raw_query.strip().lower()
     # session_id passed as argument
     
@@ -578,11 +505,20 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
 
     # Global Reset (Home) Commands
     reset_cmds = ["hi", "hello", "menu", "start", "restart", "home", "cmcup", "main menu", "menu main", "main", "go to main menu"]
+    
+    # 1. Handle explicit 'Switch Bot' or 'start' from scratch
+    if user_query == "switch_bot":
+        if session_id: SESSION_STATE[session_id] = MENU_BOT_SELECT
+        return create_api_response(get_menu_data(MENU_BOT_SELECT, session_id), "menu_system", session_id)
+
     if user_query in reset_cmds or user_query.startswith("main_"):
+        # Get bot-specific main menu if it exists, otherwise root selection
+        target_menu = SESSION_DATA.get(session_id, {}).get("bot_main_menu", MENU_BOT_SELECT)
+        
         if session_id:
-            SESSION_STATE[session_id] = MENU_MAIN
+            SESSION_STATE[session_id] = target_menu
             
-        # Handle MAIN_X payloads specifically (if user clicked a button from history)
+        # Handle MAIN_X payloads specifically
         if user_query.startswith("main_"):
             try:
                 # If valid MAIN_X, we might want to let it fall through to the digit logic below?
@@ -599,50 +535,64 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
 
         # If it's just a reset command, return menu immediately.
         if user_query in reset_cmds:
-            # Check if we are already at main menu and this is a redundant "back" or "menu"
-            # But usually we just show proper menu. 
-            # If the user says "back" but is at main menu?
-            # GLOBAL_NAV "back" isn't explicitly defined, it's usually dynamic.
-            # Wait, invalid logic in verification script implies "back" calls this block?
-            # "back" is NOT in reset_cmds list above (line 531).
-            # Ah, "back" logic is likely further down or implicitly handled?
-            # Let's check implicit "back" logic.
+            return create_api_response(get_menu_data(target_menu, session_id), "menu_system", session_id)
             
-            return create_api_response(get_menu_data(MENU_MAIN, session_id), "menu_system", session_id)
-            
+    # ------------------------------------------------
     # Get Current State
-    current_state = SESSION_STATE.get(session_id, MENU_MAIN) if session_id else MENU_MAIN
+    current_state = SESSION_STATE.get(session_id, MENU_BOT_SELECT) if session_id else MENU_BOT_SELECT
     
     # Implicit "Back" Handling
-    if user_query in ["back", "go back", "return"]:
-        parent = PARENT_MAP.get(current_state)
+    if user_query in ["back", "go back", "return", "previous", "exit"]:
+        parent = resolve_parent_for_back(current_state, session_id, SESSION_DATA)
         if parent:
             if session_id: SESSION_STATE[session_id] = parent
             return create_api_response(get_menu_data(parent, session_id), "menu_system", session_id)
         else:
             # Already at root or no parent
             # If at MENU_MAIN, say so
-            if current_state == MENU_MAIN:
+            target_menu = SESSION_DATA.get(session_id, {}).get("bot_main_menu", MENU_BOT_SELECT)
+            if current_state == target_menu:
                 return create_api_response(get_msg("MSG_ALREADY_MAIN_MENU", session_id), "menu_system", session_id)
             else:
-                 # Default fallback to Main
-                 if session_id: SESSION_STATE[session_id] = MENU_MAIN
-                 return create_api_response(get_menu_data(MENU_MAIN, session_id), "menu_system", session_id)
+                 # Default fallback to Current Bot Menu or Bot Selection
+                 if session_id: SESSION_STATE[session_id] = target_menu
+                 return create_api_response(get_menu_data(target_menu, session_id), "menu_system", session_id)
         
     # Get Current State
-    current_state = SESSION_STATE.get(session_id, MENU_MAIN) if session_id else MENU_MAIN
+    current_state = SESSION_STATE.get(session_id, MENU_BOT_SELECT) if session_id else MENU_BOT_SELECT
 
     # ------------------------------------------------
     # KEYWORD SHORTCUTS (Direct Jumps)
     # ------------------------------------------------
-    # 6. Global Navigation Check
-    nav = GLOBAL_NAV_MAP.get(user_query)
+    # 6. Global Navigation Check (case-insensitive button values)
+    nav = lookup_nav(raw_query)
     if nav:
          target = nav.get("target")
          type_ = nav.get("type")
          
          if type_ == "menu":
-             if session_id: SESSION_STATE[session_id] = target
+             if session_id: 
+                 SESSION_STATE[session_id] = target
+                 if session_id not in SESSION_DATA:
+                     SESSION_DATA[session_id] = {}
+                 sd = SESSION_DATA[session_id]
+                 if user_query == "bot_cmcup":
+                     sd["bot_main_menu"] = MENU_MAIN
+                     sd["bot_id"] = "cmcup"
+                 elif user_query == "bot_regular":
+                     sd["bot_main_menu"] = MENU_REGULAR_MAIN
+                     sd["bot_id"] = "regular_trainee"
+                 elif user_query == "bot_summer":
+                     sd["bot_main_menu"] = MENU_SUMMER_MAIN
+                     sd["bot_id"] = "summer_camp"
+                 elif user_query == "bot_kheloindia":
+                     sd["bot_main_menu"] = "MENU_KI_MAIN"
+                     sd["bot_id"] = "khelo_india"
+                 elif user_query == "switch_bot":
+                     sd["bot_main_menu"] = MENU_BOT_SELECT
+                     sd.pop("bot_id", None)
+                     sd.pop("nav_back_override", None)
+                     sd.pop("player_status_return_menu", None)
              return create_api_response(get_menu_data(target, session_id), "menu_system", session_id)
              
          elif type_ == "menu_with_state":
@@ -650,8 +600,17 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
              return create_api_response(get_menu_data(target, session_id), "menu_system", session_id)
          
          elif type_ == "state_prompt":
-             if session_id: SESSION_STATE[session_id] = target
-             # Support both 'key' (for translation) and 'msg' (raw)
+             if session_id:
+                 SESSION_STATE[session_id] = target
+                 if session_id not in SESSION_DATA:
+                     SESSION_DATA[session_id] = {}
+                 sd = SESSION_DATA[session_id]
+                 if "player_return" in nav:
+                     sd["player_status_return_menu"] = nav["player_return"]
+                 if "venue_back" in nav:
+                     sd["nav_back_override"] = nav["venue_back"]
+                 else:
+                     sd.pop("nav_back_override", None)
              msg_key = nav.get("key")
              if msg_key:
                  msg = get_msg(msg_key, session_id)
@@ -665,8 +624,69 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
              if "key" in nav:
                  return create_api_response(get_msg(nav["key"], session_id), "text", session_id)
              return create_api_response(nav.get("msg", ""), "text", session_id)
-    
-     # Global Interceptor for Level Switching (Fix for Cross-Menu Navigation)
+
+         elif type_ == "regular_re_stadium":
+             if session_id:
+                 if session_id not in SESSION_DATA:
+                     SESSION_DATA[session_id] = {}
+                 sd = SESSION_DATA[session_id]
+                 sd["re_flow"] = nav.get("re_flow")
+                 content, st, patch = build_stadium_menu(sd)
+                 sd.update(patch)
+                 SESSION_STATE[session_id] = st
+             return create_api_response(content, "menu_system", session_id)
+
+    # Khelo India 8th Edition: number clicks (website turns numbered lines into number buttons)
+    if user_query.isdigit() and current_state in ("MENU_KI_MAIN", "MENU_KI_VENUES"):
+        _ki_n = int(user_query)
+        _ki_key = None
+        if current_state == "MENU_KI_MAIN" and 1 <= _ki_n <= 4:
+            _ki_key = f"ki_{_ki_n}"
+        elif 1 <= _ki_n <= 20:
+            _ki_key = f"ki_v_{_ki_n}"
+        elif current_state == "MENU_KI_VENUES" and _ki_n == 21:
+            _ki_key = "bot_kheloindia"
+        if _ki_key:
+            return await _process_user_query_inner(_ki_key, session_id, phone_number)
+
+    # Khelo India 8th Edition (all bots): typed sport name -> choice buttons / details (bots/ki_data.py)
+    if not str(SESSION_STATE.get(session_id, "") if session_id else "").startswith("STATE_WAIT"):
+        from bots.ki_data import ki_sport_answer, ki_is_khelo_query, find_sport, ki_choice_menu, ki_rt_none, SPORTS as _KI_SPORTS
+        _ki_sd = SESSION_DATA.get(session_id, {}) if session_id else {}
+        _ki_lang = _ki_sd.get("language", "en")
+        if user_query.startswith("ki_sport_") and user_query[9:] in _KI_SPORTS:
+            # button: Khelo India details for this sport (+ Google Maps)
+            from bots.ki_data import L as _KI_L, _lang_index as _ki_li
+            return create_api_response({"text": ki_sport_answer(_KI_SPORTS[user_query[9:]][0], _ki_lang),
+                                        "buttons": [{"name": _KI_L["back"][_ki_li(_ki_lang)], "value": "ki_2"}]},
+                                       "text", session_id)
+        if user_query.startswith("rt_sport_") and user_query[9:] in _KI_SPORTS:
+            # button: Regular Trainee details for this sport
+            _ki_key = user_query[9:]
+            try:
+                with bot_context("regular_trainee"):
+                    _ki_rt = try_answer_regular_trainee_nl(_KI_SPORTS[_ki_key][0], _ki_sd)
+            except Exception as _ki_e:
+                print(f"Khelo India: Regular Trainee lookup skipped: {_ki_e}")
+                _ki_rt = None
+            return create_api_response(_ki_rt or ki_rt_none(_ki_key, _ki_lang), "regular_trainee_nl", session_id)
+        # Free-text Khelo questions: "what is khelo mitra", "20 December schedule",
+        # "Ambedkar indoor stadium", "Wrestling schedule" -> answered from bots/ki_data.py
+        from bots.ki_data import ki_free_answer
+        _ki_ctx = _ki_sd.get("bot_id") == "khelo_india" or str(SESSION_STATE.get(session_id, "")).startswith("MENU_KI")
+        _ki_ans = ki_free_answer(raw_query, _ki_lang, _ki_ctx)
+        if _ki_ans:
+            return create_api_response(_ki_ans, "khelo_india", session_id)
+        _ki_key = find_sport(raw_query)
+        if _ki_key:
+            if ki_is_khelo_query(raw_query):
+                return create_api_response(ki_sport_answer(raw_query, _ki_lang), "text", session_id)
+            return create_api_response(ki_choice_menu(_ki_key, _ki_lang), "menu_system", session_id)
+        if ki_is_khelo_query(raw_query):
+            return await _process_user_query_inner("bot_kheloindia", session_id, phone_number)
+    # end Khelo India search
+
+    # Global Interceptor for Level Switching (Fix for Cross-Menu Navigation)
     if user_query.startswith("level_"):
         try:
             lvl_num = int(user_query.split("_")[1].strip())
@@ -708,60 +728,6 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
         else:
             return create_api_response("ℹ️ No venue information found in the schedule database.", "sql_database", session_id)
 
-    if user_query in GLOBAL_NAV_MAP:
-        print(f"⚡ Global Navigation Triggered: {user_query}")
-        nav = GLOBAL_NAV_MAP[user_query]
-        n_type = nav.get("type")
-        
-        if n_type == "text":
-            # Return static text (either from key or msg)
-            lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
-            
-            if "key" in nav:
-                return create_api_response(get_translation(nav["key"], lang), "global_nav", session_id)
-            else:
-                return create_api_response(nav["msg"], "global_nav", session_id)
-                
-        elif n_type == "menu":
-            # set state and return menu data
-            target = nav["target"]
-            if session_id: SESSION_STATE[session_id] = target
-            return create_api_response(get_menu_data(target, session_id), "menu_system", session_id)
-            
-        elif n_type == "state_prompt":
-            # set state and return prompt msg
-            target = nav["target"]
-            
-            # Use 'key' if available
-            if "key" in nav:
-                 lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
-                 msg = get_translation(nav["key"], lang) # Returns dict or text? get_translation returns dict {"text":..., "buttons":...}
-                 # create_api_response handles dict fine
-            else:
-                 msg = nav["msg"]
-
-            if session_id: SESSION_STATE[session_id] = target
-            return create_api_response(msg, "menu_system", session_id)
-            
-        elif n_type == "menu_with_state":
-            # set state AND return menu (which acts as prompt)
-            target = nav["target"]
-            state = nav["state"]
-            if session_id: SESSION_STATE[session_id] = state
-            return create_api_response(get_menu_data(target, session_id), "menu_system", session_id)
-
-    # Global Back Command
-    if user_query in ["back", "previous", "return", "exit"]:
-        # Logic to return to parent
-        if current_state == MENU_MAIN:
-            return create_api_response("You are already at the Main Menu.", "menu_system", session_id)
-        else:
-            # Look up parent
-            parent = PARENT_MAP.get(current_state, MENU_MAIN)
-            if session_id:
-                SESSION_STATE[session_id] = parent
-            return create_api_response(get_menu_data(parent, session_id), "menu_system", session_id)
-
     # State: WAITING FOR INPUT (Phone, Ack, Location)
     # If we are in a 'waiting' state, we treat the query as the input value
     if current_state == STATE_WAIT_PHONE:
@@ -771,12 +737,28 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
             phone = re.search(r'\b[6-9]\d{9}\b', user_query).group(0)
             print(f"⚡ Intent: Menu Phone Lookup ({phone})")
             
-            # Reset state
-            if session_id: SESSION_STATE[session_id] = MENU_PLAYER_STATUS
+            # Reset state to the player-status menu for this bot flow
+            if session_id:
+                ret_menu = SESSION_DATA.get(session_id, {}).get("player_status_return_menu", MENU_PLAYER_STATUS)
+                SESSION_STATE[session_id] = ret_menu
             
-            # SQL Lookup
-            registrations = get_player_venues_by_phone(phone)
-            
+            # SQL Lookup (CM Cup player_details — absent in Regular Trainee / some deployments)
+            try:
+                registrations = get_player_venues_by_phone(phone)
+            except Exception as e:
+                print(f"Phone lookup failed: {e}")
+                bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
+                lang = SESSION_DATA.get(session_id, {}).get("language", "en")
+                if bid == "regular_trainee":
+                    return create_api_response(get_translation("TXT_RT_PAYMENT_ID", lang), "text", session_id)
+                if bid == "summer_camp":
+                    return create_api_response(get_translation("TXT_SC_PAYMENT_DOWNLOADS", lang), "text", session_id)
+                return create_api_response(
+                    "We could not load registration data. Please try again later.",
+                    "error",
+                    session_id,
+                )
+
             if registrations:
                 txt = format_registrations(registrations, session_id)
                 return create_api_response(txt, "sql_database", session_id)
@@ -884,8 +866,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
         print(f"⚡ Intent: Menu Sport Rules ({sport_name})")
         
         try:
-            rag_bot = get_or_init_rag_chain()
-            rag_bot = get_or_init_rag_chain()
+            rag_bot = get_or_init_rag_chain(session_id)
             
             # Inject Language Instruction
             lang_code = SESSION_DATA.get(session_id, {}).get('language', 'en')
@@ -1034,6 +1015,30 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     # State Handling Logic
     if user_query.isdigit():
         choice = int(user_query)
+
+        # --- Regular Trainee: CSV stadium / discipline / fee-age options ---
+        if current_state in (MENU_RT_RE_STADIUM, MENU_RT_RE_DISCIPLINE, MENU_RT_RE_DISC_OPTS):
+            if session_id:
+                sd = SESSION_DATA.setdefault(session_id, {})
+                hit = try_handle_re_digit_menu(current_state, choice, sd)
+                if hit is not None:
+                    body, new_st, patch = hit
+                    sd.update(patch)
+                    if new_st is not None:
+                        SESSION_STATE[session_id] = new_st
+                    return create_api_response(body, "menu_system", session_id)
+
+        # --- Summer Camp: CSV stadium / discipline / age-fee or coach ---
+        if current_state in (MENU_SC_RE_STADIUM, MENU_SC_RE_DISCIPLINE, MENU_SC_RE_DISC_OPTS):
+            if session_id:
+                sd = SESSION_DATA.setdefault(session_id, {})
+                hit = try_handle_sc_digit_menu(current_state, choice, sd)
+                if hit is not None:
+                    body, new_st, patch = hit
+                    sd.update(patch)
+                    if new_st is not None:
+                        SESSION_STATE[session_id] = new_st
+                    return create_api_response(body, "menu_system", session_id)
         
         if current_state == MENU_MAIN:
             if choice == 1:
@@ -1056,6 +1061,78 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                 # Help & Language -> Submenu
                 if session_id: SESSION_STATE[session_id] = MENU_GROUP_HELP
                 return create_api_response(get_menu_data(MENU_GROUP_HELP, session_id), "menu_system", session_id)
+
+        elif current_state == MENU_REGULAR_MAIN:
+            lang_rt = SESSION_DATA.get(session_id, {}).get("language", "en")
+            if choice == 1:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_RT_REG_FAQ
+                return create_api_response(get_menu_data(MENU_RT_REG_FAQ, session_id), "menu_system", session_id)
+            elif choice == 2:
+                if session_id:
+                    sd = SESSION_DATA.setdefault(session_id, {})
+                    sd["re_flow"] = "disciplines"
+                    content, st, patch = build_stadium_menu(sd)
+                    sd.update(patch)
+                    SESSION_STATE[session_id] = st
+                return create_api_response(content, "menu_system", session_id)
+            elif choice == 3:
+                if session_id:
+                    sd = SESSION_DATA.setdefault(session_id, {})
+                    sd["re_flow"] = "venues"
+                    content, st, patch = build_stadium_menu(sd)
+                    sd.update(patch)
+                    SESSION_STATE[session_id] = st
+                return create_api_response(content, "menu_system", session_id)
+            elif choice == 4:
+                return create_api_response(get_translation("TXT_RT_PAYMENT_ID", lang_rt), "text", session_id)
+            elif choice == 5:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_RT_HELP
+                return create_api_response(get_menu_data(MENU_RT_HELP, session_id), "menu_system", session_id)
+            elif choice == 6:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_BOT_SELECT
+                    SESSION_DATA[session_id].pop("bot_id", None)
+                    SESSION_DATA[session_id].pop("nav_back_override", None)
+                    SESSION_DATA[session_id].pop("player_status_return_menu", None)
+                return create_api_response(get_menu_data(MENU_BOT_SELECT, session_id), "menu_system", session_id)
+
+        elif current_state == MENU_SUMMER_MAIN:
+            lang_sc = SESSION_DATA.get(session_id, {}).get("language", "en")
+            if choice == 1:
+                return create_api_response(get_translation("TXT_SC_REGISTRATION", lang_sc), "text", session_id)
+            elif choice == 2:
+                if session_id:
+                    sd = SESSION_DATA.setdefault(session_id, {})
+                    sd["sc_flow"] = "disciplines"
+                    content, st, patch = build_sc_stadium_menu(sd)
+                    sd.update(patch)
+                    SESSION_STATE[session_id] = st
+                return create_api_response(content, "menu_system", session_id)
+            elif choice == 3:
+                if session_id:
+                    sd = SESSION_DATA.setdefault(session_id, {})
+                    sd["sc_flow"] = "venues"
+                    content, st, patch = build_sc_stadium_menu(sd)
+                    sd.update(patch)
+                    SESSION_STATE[session_id] = st
+                return create_api_response(content, "menu_system", session_id)
+            elif choice == 4:
+                return create_api_response(
+                    get_translation("TXT_SC_PAYMENT_DOWNLOADS", lang_sc), "text", session_id
+                )
+            elif choice == 5:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_SC_HELP
+                return create_api_response(get_menu_data(MENU_SC_HELP, session_id), "menu_system", session_id)
+            elif choice == 6:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_BOT_SELECT
+                    SESSION_DATA[session_id].pop("bot_id", None)
+                    SESSION_DATA[session_id].pop("nav_back_override", None)
+                    SESSION_DATA[session_id].pop("player_status_return_menu", None)
+                return create_api_response(get_menu_data(MENU_BOT_SELECT, session_id), "menu_system", session_id)
         
 
         # --- INTERMEDIATE GROUPS ---
@@ -1160,11 +1237,12 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
             else:
                 return create_api_response("❌ Invalid Option. Please select 1, 2, or 3.", "menu_system", session_id)
             
-            # Auto-Redirect to Main Menu if language changed
+            # Auto-Redirect to this bot's home menu if language changed
             if lang_set:
-                if session_id: SESSION_STATE[session_id] = MENU_MAIN
-                # Get Main Menu Data in new language
-                menu_data = get_menu_data(MENU_MAIN, session_id)
+                home = SESSION_DATA.get(session_id, {}).get("bot_main_menu", MENU_MAIN)
+                if session_id:
+                    SESSION_STATE[session_id] = home
+                menu_data = get_menu_data(home, session_id)
                 return create_api_response(menu_data, "menu_system", session_id)
 
         
@@ -1240,8 +1318,9 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
         # --- SUB MENU: REGISTRATION ---
         # --- SUB MENU: REGISTRATION (PLAYER DETAILS) ---
         # --- SUB MENU: PLAYER STATUS ---
-        elif current_state == MENU_PLAYER_STATUS:
+        elif current_state in (MENU_PLAYER_STATUS, MENU_RT_PLAYER_STATUS):
             lang = SESSION_DATA.get(session_id, {}).get("language", "en")
+            return_menu = MENU_RT_PLAYER_STATUS if current_state == MENU_RT_PLAYER_STATUS else MENU_PLAYER_STATUS
             if choice == 1:
                 # Search by Phone No
                 # Auto-lookup if phone_number is available (WhatsApp flow)
@@ -1257,7 +1336,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                 if extracted_phone:
                     print(f"⚡ WhatsApp Auto-Lookup for Phone: {extracted_phone}")
                     
-                    if session_id: SESSION_STATE[session_id] = MENU_PLAYER_STATUS
+                    if session_id: SESSION_STATE[session_id] = return_menu
                     
                     registrations = get_player_venues_by_phone(extracted_phone)
                     if registrations:
@@ -1266,11 +1345,19 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                     else:
                         return create_api_response(get_msg("ERR_NO_REGISTRATION", session_id, phone=extracted_phone), "sql_database", session_id)
 
-                if session_id: SESSION_STATE[session_id] = STATE_WAIT_PHONE
+                if session_id:
+                    if session_id not in SESSION_DATA:
+                        SESSION_DATA[session_id] = {}
+                    SESSION_DATA[session_id]["player_status_return_menu"] = return_menu
+                    SESSION_STATE[session_id] = STATE_WAIT_PHONE
                 return create_api_response(get_translation("TXT_PLAYER_STATUS_PHONE_PROMPT", lang), "menu_system", session_id)
             elif choice == 2:
                 # Search by Acknowledgment No
-                if session_id: SESSION_STATE[session_id] = STATE_WAIT_ACK
+                if session_id:
+                    if session_id not in SESSION_DATA:
+                        SESSION_DATA[session_id] = {}
+                    SESSION_DATA[session_id]["player_status_return_menu"] = return_menu
+                    SESSION_STATE[session_id] = STATE_WAIT_ACK
                 return create_api_response(get_translation("TXT_PLAYER_STATUS_ACK_PROMPT", lang), "menu_system", session_id)
 
         # --- SUB MENU: DISCIPLINES ---
@@ -1283,6 +1370,69 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                 else:
                      return create_api_response("ℹ️ No sports found for this level.", "sql_database", session_id)
         
+        # --- SUB MENU: REGULAR TRAINEE REGISTRATION ---
+        elif current_state == MENU_RT_REG_FAQ:
+            lang_rt = SESSION_DATA.get(session_id, {}).get("language", "en")
+            if choice == 1:
+                return create_api_response(get_translation("TXT_RT_REG_HOWTO", lang_rt), "text", session_id)
+            elif choice == 2:
+                return create_api_response(get_translation("TXT_RT_REG_ELIG", lang_rt), "text", session_id)
+            elif choice == 3:
+                return create_api_response(get_translation("TXT_RT_REG_DOCS", lang_rt), "text", session_id)
+            elif choice == 4:
+                return create_api_response(get_translation("TXT_RT_REG_FAQ_BLOCK", lang_rt), "text", session_id)
+            elif choice == 5:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_REGULAR_MAIN
+                return create_api_response(get_menu_data(MENU_REGULAR_MAIN, session_id), "menu_system", session_id)
+
+        elif current_state == MENU_RT_HELP:
+            lang_rt = SESSION_DATA.get(session_id, {}).get("language", "en")
+            if choice == 1:
+                if session_id:
+                    if session_id not in SESSION_DATA:
+                        SESSION_DATA[session_id] = {}
+                    SESSION_DATA[session_id]["language"] = "en"
+                    SESSION_STATE[session_id] = MENU_REGULAR_MAIN
+                return create_api_response(get_menu_data(MENU_REGULAR_MAIN, session_id), "menu_system", session_id)
+            elif choice == 2:
+                if session_id:
+                    if session_id not in SESSION_DATA:
+                        SESSION_DATA[session_id] = {}
+                    SESSION_DATA[session_id]["language"] = "te"
+                    SESSION_STATE[session_id] = MENU_REGULAR_MAIN
+                return create_api_response(get_menu_data(MENU_REGULAR_MAIN, session_id), "menu_system", session_id)
+            elif choice == 3:
+                if session_id:
+                    if session_id not in SESSION_DATA:
+                        SESSION_DATA[session_id] = {}
+                    SESSION_DATA[session_id]["language"] = "hi"
+                    SESSION_STATE[session_id] = MENU_REGULAR_MAIN
+                return create_api_response(get_menu_data(MENU_REGULAR_MAIN, session_id), "menu_system", session_id)
+            elif choice == 4:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_REGULAR_MAIN
+                return create_api_response(get_menu_data(MENU_REGULAR_MAIN, session_id), "menu_system", session_id)
+
+        elif current_state == MENU_SC_HELP:
+            lang_sc = SESSION_DATA.get(session_id, {}).get("language", "en")
+            if choice == 1:
+                return create_api_response(
+                    get_translation("TXT_HELPLINE_ANSWER", lang_sc), "static_info", session_id
+                )
+            elif choice == 2:
+                return create_api_response(
+                    get_translation("TXT_EMAIL_ANSWER", lang_sc), "static_info", session_id
+                )
+            elif choice == 3:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_LANGUAGE
+                return create_api_response(get_menu_data(MENU_LANGUAGE, session_id), "menu_system", session_id)
+            elif choice == 4:
+                if session_id:
+                    SESSION_STATE[session_id] = MENU_SUMMER_MAIN
+                return create_api_response(get_menu_data(MENU_SUMMER_MAIN, session_id), "menu_system", session_id)
+
         # --- SUB MENU: REG FAQ ---
         elif current_state == MENU_REG_FAQ:
             lang = SESSION_DATA.get(session_id, {}).get("language", "en")
@@ -1442,12 +1592,48 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
         except Exception as e:
             print(f"Error in Age Interceptor: {e}")
 
-    # 0.5 Participation Stats (New)
+    # 0.5 Participation Stats (CM Cup only — Regular Trainee DB has no player_details)
     stats_keywords = ["how many", "participation", "players", "registered", "total count", "status"]
     rule_exclusions = ["rule", "age", "criteria", "terms", "condition"]
-    
-    if any(k in user_query for k in stats_keywords) and not any(e in user_query for e in rule_exclusions):
+    pay_id_keywords = [
+        "payment",
+        "pay status",
+        "id card",
+        "download",
+        "verify",
+        "rtrpayment",
+        "rtrdownload",
+    ]
 
+    _bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
+    if _bid == "regular_trainee":
+        if any(k in user_query for k in pay_id_keywords) and not any(
+            e in user_query for e in ("cm cup", "cmcup", "tournament", "fixture", "match")
+        ):
+            lang_rt = SESSION_DATA.get(session_id, {}).get("language", "en")
+            return create_api_response(
+                get_translation("TXT_RT_PAYMENT_ID", lang_rt),
+                "text",
+                session_id,
+            )
+    elif _bid == "summer_camp":
+        if any(k in user_query for k in pay_id_keywords) and not any(
+            e in user_query for e in ("cm cup", "cmcup", "tournament", "fixture", "match")
+        ):
+            lang_sc = SESSION_DATA.get(session_id, {}).get("language", "en")
+            return create_api_response(
+                get_translation("TXT_SC_PAYMENT_DOWNLOADS", lang_sc),
+                "text",
+                session_id,
+            )
+
+    # Do not treat payment / ID-card / verify flows as CM Cup participation "status"
+    if (
+        _bid not in ("regular_trainee", "summer_camp")
+        and any(k in user_query for k in stats_keywords)
+        and not any(e in user_query for e in rule_exclusions)
+        and not any(k in user_query for k in pay_id_keywords)
+    ):
         count = get_participation_stats()
         return create_api_response(
             f"📊 **Participation Status:**\n\nA total of **{count} players** have registered for the Chief Minister's Cup (CM Cup) 2025 so far!",
@@ -1493,17 +1679,21 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                 txt += f"**Contact:** {officer.get('contact_no')}\n"
                 return create_api_response(txt, "nlq_interceptor", session_id)
 
-    # 0.6 Registration/Ack Number Link
-    if "acknowledgment number" in user_query or "acknowledgement number" in user_query or "ack number" in user_query or "ack no" in user_query:
-        if "what is" in user_query or "download" in user_query or "get" in user_query:
-            return create_api_response(
-                "📥 **Download Acknowledgment:**\n\nYou can find and download your Acknowledgment Number from the official website:\n\n👉 [Download Enrollment Acknowledgment](https://satg.telangana.gov.in/cmcup/downloadack)",
-                "static_rule",
-                session_id
-            )
+    # 0.6 Registration/Ack Number Link (CM Cup portal — not Summer Camp / Regular Trainee flows)
+    _ack_rule_bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
+    if _ack_rule_bid not in ("regular_trainee", "summer_camp"):
+        if "acknowledgment number" in user_query or "acknowledgement number" in user_query or "ack number" in user_query or "ack no" in user_query:
+            if "what is" in user_query or "download" in user_query or "get" in user_query:
+                return create_api_response(
+                    "📥 **Download Acknowledgment:**\n\nYou can find and download your Acknowledgment Number from the official website:\n\n👉 [Download Enrollment Acknowledgment](https://satg.telangana.gov.in/cmcup/downloadack)",
+                    "static_rule",
+                    session_id
+                )
 
     # 1. Phone Number match - PRIVACY GUARD & VENUE FLOW
     original_query = raw_query.strip() # Keep casing for Reg IDs if needed
+    _nl_bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
+    _skip_cmcup_player_sql = _nl_bid in ("regular_trainee", "summer_camp")
     
     # Define venue intent keywords (Fix for NameError)
     venue_keywords = ["venue", "status", "application", "check", "where", "game status", "match status"]
@@ -1521,7 +1711,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     # 1A. Venue/Status Flow (Implicit if phone number provided)
     # venue_intent is now optional if phone number is present
     
-    if phone:
+    if phone and not _skip_cmcup_player_sql:
         # phone is already extracted above
         print(f"⚡ Intent: Venue Lookup via Phone ({phone})")
         
@@ -1538,7 +1728,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     # If user mentions venue/status/game but didn't provide phone, prompt them.
     # We use a broad check but ensure it's not a general question like "Where is the venue for Cricket?" (which might be generic).
     # Heuristic: If query is short OR has "my/check", prompt.
-    if venue_intent:
+    if venue_intent and not _skip_cmcup_player_sql:
         words = user_query.split()
         # Exclude general queries about levels, dates, or schedule
         is_general_query = any(k in user_query for k in ["level", "date", "when", "schedule", "time", "mandal", "district", "cluster", "state", "village", "gram", "panchayat"])
@@ -1551,7 +1741,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
 
     # 2. Registration ID / Ack No -> Venue Lookup
     ack_match = re.search(r'\b(SATGCMC(?:\d+)?-\d+)\b', original_query, re.IGNORECASE)
-    if ack_match:
+    if ack_match and not _skip_cmcup_player_sql:
         ack_no = ack_match.group(1).upper()
         if venue_intent or True: # Always treat Ack No as a lookup request now? Or only if venue intent? User said "Venue Details - Based on Acknowledgement Details". Let's assume lookup.
              print(f"⚡ Intent: Ack No Lookup ({ack_no})")
@@ -1601,7 +1791,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
                 if not incharge_name and rec.get('districtname'):
                     print("⚠️ Hybrid Trigger: SQL missing Incharge. Asking RAG...")
                     try:
-                        rag_bot = get_or_init_rag_chain()
+                        rag_bot = get_or_init_rag_chain(session_id)
                         sport_detail = rec.get('sport_name') or rec.get('event_name') or "sports"
                         
                         # Use available hierarchy for RAG
@@ -1822,6 +2012,18 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
              except Exception as e:
                  print(f"Error in MEO Interceptor: {e}")
 
+    # 5.7 Regular Trainee: natural-language fee / age / incharge / stadium lists
+    if resolve_session_bot_id(SESSION_DATA.get(session_id, {})) == "regular_trainee":
+        rt_nl = try_answer_regular_trainee_nl(original_query, SESSION_DATA.get(session_id, {}))
+        if rt_nl:
+            return create_api_response(rt_nl, "regular_trainee_nl", session_id)
+
+    # 5.8 Summer Camp: natural-language fee / age / coach / stadium lists (CSV — same pattern as Regular Trainee)
+    if resolve_session_bot_id(SESSION_DATA.get(session_id, {})) == "summer_camp":
+        sc_nl = try_answer_summer_camp_nl(original_query, SESSION_DATA.get(session_id, {}))
+        if sc_nl:
+            return create_api_response(sc_nl, "summer_camp_nl", session_id)
+
     # 6. Complex SQL Queries (Agentic)
     # Detects questions about counts, lists, specific aggregations (Agentic)
     # 1. Strong Rule Keywords (Age, Born, Criteria) - Trigger SQL immediately (handles typos like 'hokey')
@@ -1829,21 +2031,26 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     # Detects questions about counts, lists, specific aggregations (Agentic)
     # 1. Strong Rule Keywords (Born, Birth) - Trigger SQL immediately
     # NOTE: Removed 'rules', 'age', 'limit' to let RAG handle them.
-    if re.search(r"\b(born|birth)\b", original_query, re.IGNORECASE):
-        print(f"🤖 Intent: Rule/Age Query (Triggering SQL Agent)")
-        try:
-             lang_code = SESSION_DATA.get(session_id, {}).get('language', 'en')
-             lang_map = {"en": "English", "te": "Telugu", "hi": "Hindi"}
-             lang_name = lang_map.get(lang_code, "English")
-             sql_response = run_sql_agent(original_query, language=lang_name)
-             if "I try to query" not in sql_response and "error" not in sql_response.lower():
-                 return create_api_response(sql_response, "sql_agent", session_id)
-        except Exception as e:
-             print(f"SQL Agent Failed: {e}")
+    # CM Cup SQL agent uses views not present in Regular Trainee CSV pack — skip for that bot.
+    if resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp"):
+        if re.search(r"\b(born|birth)\b", original_query, re.IGNORECASE):
+            print(f"🤖 Intent: Rule/Age Query (Triggering SQL Agent)")
+            try:
+                 lang_code = SESSION_DATA.get(session_id, {}).get('language', 'en')
+                 lang_map = {"en": "English", "te": "Telugu", "hi": "Hindi"}
+                 lang_name = lang_map.get(lang_code, "English")
+                 sql_response = run_sql_agent(original_query, language=lang_name)
+                 if "I try to query" not in sql_response and "error" not in sql_response.lower():
+                     return create_api_response(sql_response, "sql_agent", session_id)
+            except Exception as e:
+                 print(f"SQL Agent Failed: {e}")
 
     # 2. General SQL Intents (Count, List, Who is) - Require a target object (player, sport, etc.)
     sql_intent_pattern = r"(how many|count|total|list|show|who is|what is|find).*(player|registration|venue|match|game|sport|cluster|incharge|hockey|cricket|kabaddi|kho|athletics|volleyball|ball|tennis|cycling|wrestling|karate|taekwondo|gymnastics|swimming|yoga|particip)"
-    if re.search(sql_intent_pattern, original_query, re.IGNORECASE):
+    if (
+        resolve_session_bot_id(SESSION_DATA.get(session_id, {})) not in ("regular_trainee", "summer_camp")
+        and re.search(sql_intent_pattern, original_query, re.IGNORECASE)
+    ):
         print(f"🤖 Intent: Complex/Agentic SQL Query")
         try:
             lang_code = SESSION_DATA.get(session_id, {}).get('language', 'en')
@@ -1864,7 +2071,7 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     
     try:
         # Use Lazy Loaded Chain
-        rag = get_or_init_rag_chain()
+        rag = get_or_init_rag_chain(session_id)
         if not rag:
              return create_api_response("The AI Brain is initializing. Please try again in 10 seconds.", "system", session_id)
         
@@ -1906,11 +2113,51 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
         return create_api_response(final_answer, "rag_knowledge_base", session_id)
     except Exception as e:
         print(f"RAG Crash: {e}")
-        return create_api_response(f"I encountered an error accessing the knowledge base. Error: {str(e)}", "error_handler", session_id)
+        bid = resolve_session_bot_id(SESSION_DATA.get(session_id, {}))
+        lang_fb = SESSION_DATA.get(session_id, {}).get("language", "en")
+        if bid == "summer_camp":
+            return create_api_response(
+                get_translation("TXT_SC_RAG_FALLBACK", lang_fb).get("text", ""),
+                "error_handler",
+                session_id,
+            )
+        if bid == "regular_trainee":
+            return create_api_response(
+                get_translation("TXT_RT_RAG_FALLBACK", lang_fb).get("text", ""),
+                "error_handler",
+                session_id,
+            )
+        # Friendly fallback (e.g. knowledge base not ingested yet): no raw error text to the user
+        if bid == "khelo_india":
+            from bots.ki_data import intro_answer as _ki_intro, _lang_index as _ki_li
+            _ki_fb = _ki_intro(_ki_li(lang_fb))
+            _ki_fb["text"] = {"te": "ℹ️ ఈ ప్రశ్నకు ఇప్పుడు సమాధానం లేదు. క్రింది ఎంపికలను ప్రయత్నించండి.",
+                              "hi": "ℹ️ इस प्रश्न का उत्तर अभी उपलब्ध नहीं है। नीचे के विकल्प आज़माएँ।"}.get(
+                lang_fb, "ℹ️ I don't have an answer to that yet. Try one of the options below.") + "\n\n" + _ki_fb["text"]
+            return create_api_response(_ki_fb, "error_handler", session_id)
+        _fb_menu = get_translation("BOT_SELECT", lang_fb) or {}
+        return create_api_response(
+            {"text": {"te": "ℹ️ క్షమించండి, ఈ ప్రశ్నకు ఇప్పుడు సమాధానం ఇవ్వలేను. దయచేసి ఒక సేవను ఎంచుకోండి:",
+                      "hi": "ℹ️ क्षमा करें, अभी इस प्रश्न का उत्तर नहीं दे सकता। कृपया एक सेवा चुनें:"}.get(
+                lang_fb, "ℹ️ Sorry, I can't answer that right now. Please pick a service:"),
+             "buttons": _fb_menu.get("buttons", []) if isinstance(_fb_menu, dict) else []},
+            "error_handler",
+            session_id,
+        )
+        return create_api_response(
+            f"I encountered an error accessing the knowledge base. Error: {str(e)}",
+            "error_handler",
+            session_id,
+        )
 
 @app.post("/chat")
 async def chat_endpoint(request: ChatRequest):
     current_session_id = request.session_id or str(uuid.uuid4())
+
+    if request.bot_id:
+        if request.bot_id not in BOT_PROFILES:
+            raise HTTPException(status_code=400, detail=f"Unknown bot_id: {request.bot_id}")
+        SESSION_DATA.setdefault(current_session_id, {})["bot_id"] = request.bot_id
 
     if request.language:
         if request.language == "en" or request.language == "hi" or request.language == "te":
@@ -1998,3 +2245,30 @@ async def whatsapp_chat_endpoint(request: WhatsAppChatRequest):
         raise HTTPException(status_code=500, detail=f"Processing Error: {str(e)}")
 
 # Trigger Reload: Fixed CSV Data
+
+
+# --- Khelo India: put the Khelo India answer first (see block above '# Global Interceptor') ---
+import contextvars as _ki_cv
+import json as _ki_json
+_KI_PREFIX = _ki_cv.ContextVar("_KI_PREFIX", default=None)
+_ki_orig_create_api_response = create_api_response
+
+
+def create_api_response(content, source="menu_system", session_id=None):
+    resp = _ki_orig_create_api_response(content, source, session_id)
+    prefix = _KI_PREFIX.get()
+    if not prefix:
+        return resp
+    _KI_PREFIX.set(None)
+    try:
+        if isinstance(resp, dict):
+            resp["text"] = prefix + "\n\n---\n\n" + (resp.get("text") or "")
+            return resp
+        body = _ki_json.loads(resp.body)
+        body["text"] = prefix + "\n\n---\n\n" + (body.get("text") or "")
+        from fastapi.responses import JSONResponse as _KiJSON
+        return _KiJSON(body, status_code=resp.status_code)
+    except Exception as e:
+        print(f"Khelo India prefix skipped: {e}")
+        return resp
+# --- end Khelo India ---

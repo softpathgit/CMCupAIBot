@@ -1,0 +1,174 @@
+"""Khelo India Youth Games 2026 (8th Edition, Telangana) - chatbot data.
+
+Source: Sports Authority of Telangana poster (11-22 December 2026).
+Builds the texts for the Khelo India buttons (Venues / Disciplines / Schedule)
+in English, Telugu and Hindi. rag/translations.py merges KI_TRANSLATIONS into
+MENU_TRANSLATIONS, so to change the data, edit only this file and restart.
+"""
+
+LANGS = ("en", "te", "hi")
+
+DISTRICTS = {
+    "hyd":  ("Hyderabad", "హైదరాబాద్", "हैदराबाद"),
+    "rr":   ("Rangareddy", "రంగారెడ్డి", "रंगारेड्डी"),
+    "mm":   ("Medchal-Malkajgiri", "మేడ్చల్-మల్కాజ్‌గిరి", "मेडचल-मलकाजगिरी"),
+    "hnk":  ("Hanumakonda", "హనుమకొండ", "हनमकोंडा"),
+    "knr":  ("Karimnagar", "కరీంనగర్", "करीमनगर"),
+    "kmm":  ("Khammam", "ఖమ్మం", "खम्मम"),
+    "mbnr": ("Mahabubnagar", "మహబూబ్‌నగర్", "महबूबनगर"),
+    "nzb":  ("Nizamabad", "నిజామాబాద్", "निज़ामाबाद"),
+}
+
+SPORTS = {
+    "archery":       ("Archery", "ఆర్చరీ", "तीरंदाजी"),
+    "athletics":     ("Athletics", "అథ్లెటిక్స్", "एथलेटिक्स"),
+    "badminton":     ("Badminton", "బ్యాడ్మింటన్", "बैडमिंटन"),
+    "basketball":    ("Basketball", "బాస్కెట్‌బాల్", "बास्केटबॉल"),
+    "boxing":        ("Boxing", "బాక్సింగ్", "मुक्केबाजी"),
+    "cycling":       ("Cycling", "సైక్లింగ్", "साइकिलिंग"),
+    "fencing":       ("Fencing", "ఫెన్సింగ్", "फेंसिंग"),
+    "football":      ("Football", "ఫుట్‌బాల్", "फुटबॉल"),
+    "gatka":         ("Gatka", "గట్కా", "गतका"),
+    "gymnastics":    ("Gymnastics", "జిమ్నాస్టిక్స్", "जिम्नास्टिक्स"),
+    "hockey":        ("Hockey", "హాకీ", "हॉकी"),
+    "judo":          ("Judo", "జూడో", "जूडो"),
+    "kabaddi":       ("Kabaddi", "కబడ్డీ", "कबड्डी"),
+    "kalaripayattu": ("Kalaripayattu", "కలరిపయట్టు", "कलारीपयट्टू"),
+    "khokho":        ("Kho Kho", "ఖో-ఖో", "खो-खो"),
+    "mallakhamb":    ("Mallakhamb", "మల్లఖంబ్", "मल्लखंब"),
+    "rowing":        ("Rowing", "రోయింగ్", "रोइंग"),
+    "shooting":      ("Shooting", "షూటింగ్", "निशानेबाजी"),
+    "softball":      ("Softball", "సాఫ్ట్‌బాల్", "सॉफ्टबॉल"),
+    "swimming":      ("Swimming", "స్విమ్మింగ్", "तैराकी"),
+    "tabletennis":   ("Table Tennis", "టేబుల్ టెన్నిస్", "टेबल टेनिस"),
+    "tennis":        ("Tennis", "టెన్నిస్", "टेनिस"),
+    "thangta":       ("Thang-Ta", "థాంగ్-టా", "थांग-ता"),
+    "volleyball":    ("Volleyball", "వాలీబాల్", "वॉलीबॉल"),
+    "weightlifting": ("Weightlifting", "వెయిట్‌లిఫ్టింగ్", "भारोत्तोलन"),
+    "wrestling":     ("Wrestling", "రెజ్లింగ్", "कुश्ती"),
+    "yogasana":      ("Yogasana", "యోగాసనం", "योगासन"),
+    # demonstration sports
+    "sailing":       ("Sailing", "సెయిలింగ్", "सेलिंग"),
+    "karrasamu":     ("Karra Samu", "కర్రసాము", "कर्रा सामू"),
+}
+DEMO = {"sailing", "karrasamu"}
+
+# (number, district, venue, sports, km from Hyderabad or None)
+VENUES = [
+    (1,  "hyd",  "KVBR Stadium, Yousufguda", ["basketball"], None),
+    (2,  "hyd",  "RRC Indoor Stadium, Secunderabad", ["boxing", "wrestling"], None),
+    (3,  "hyd",  "LB Indoor Stadium, Basheerbagh", ["gatka", "thangta"], None),
+    (4,  "hyd",  "Tennis Complex, LB Stadium", ["tennis"], None),
+    (5,  "hyd",  "Water Sports Facility, Hussain Sagar", ["rowing", "sailing"], None),
+    (6,  "hyd",  "OU Velodrome (track) & Tukuguda ORR (road)", ["cycling"], None),
+    (7,  "rr",   "Gachibowli Indoor Stadium", ["badminton", "volleyball"], None),
+    (8,  "rr",   "Gachibowli Main Stadium", ["softball"], None),
+    (9,  "rr",   "Gachibowli Hockey Stadium", ["hockey"], None),
+    (10, "rr",   "Gachibowli Aquatic Complex", ["swimming"], None),
+    (11, "rr",   "Saroornagar Indoor Stadium", ["gymnastics", "khokho"], None),
+    (12, "rr",   "SATG Shooting Range, HCU", ["shooting"], None),
+    (13, "rr",   "PJR Indoor Stadium, Chandanagar", ["kalaripayattu", "yogasana"], None),
+    (14, "rr",   "Sreenidhi Deccan Football Club", ["football"], None),
+    (15, "mm",   "TGSS, Hakimpet", ["mallakhamb", "weightlifting", "fencing", "karrasamu"], None),
+    (16, "hnk",  "JN Stadium", ["athletics"], 135),
+    (17, "knr",  "Ambedkar Indoor Stadium", ["judo"], 150),
+    (18, "kmm",  "Sardar Patel Stadium", ["archery"], 180),
+    (19, "mbnr", "Indoor Stadium", ["kabaddi"], 90),
+    (20, "nzb",  "Navya Bharati Global School", ["tabletennis"], 150),
+]
+
+L = {
+    "head": ("Khelo India Youth Games 2026 (8th Edition)",
+             "ఖేలో ఇండియా యూత్ గేమ్స్ 2026 (8వ ఎడిషన్)",
+             "खेलो इंडिया यूथ गेम्स 2026 (8वां संस्करण)"),
+    "venues": ("Venues (20)", "వేదికలు (20)", "स्थान (20)"),
+    "dates": ("📅 11–22 December 2026 · Telangana",
+              "📅 11–22 డిసెంబర్ 2026 · తెలంగాణ",
+              "📅 11–22 दिसंबर 2026 · तेलंगाना"),
+    "other": ("Other host districts", "ఇతర ఆతిథ్య జిల్లాలు", "अन्य मेज़बान जिले"),
+    "demo": ("Demo", "ప్రదర్శన", "प्रदर्शन"),
+    "disc": ("Disciplines (27 + 2 Demo)", "క్రీడా విభాగాలు (27 + 2 ప్రదర్శన)", "खेल विधाएं (27 + 2 प्रदर्शन)"),
+    "demo_head": ("🎯 **Demonstration sports**", "🎯 **ప్రదర్శన క్రీడలు**", "🎯 **प्रदर्शन खेल**"),
+    "sched": ("Schedule", "షెడ్యూల్", "कार्यक्रम"),
+    "sched_body": (
+        "🗓️ Dates: 11 – 22 December 2026 (12 days)\n"
+        "👥 7,000+ young athletes\n"
+        "🏅 27 disciplines + 2 demonstration\n"
+        "🏟️ 20 competition venues\n"
+        "📍 8 host districts: {d}\n\n"
+        "⏳ Sport-wise / day-wise schedule will be announced. Check kheloindia.gov.in.",
+        "🗓️ తేదీలు: 11 – 22 డిసెంబర్ 2026 (12 రోజులు)\n"
+        "👥 7,000+ యువ క్రీడాకారులు\n"
+        "🏅 27 క్రీడా విభాగాలు + 2 ప్రదర్శన\n"
+        "🏟️ 20 పోటీ వేదికలు\n"
+        "📍 8 ఆతిథ్య జిల్లాలు: {d}\n\n"
+        "⏳ క్రీడల వారీ / రోజు వారీ షెడ్యూల్ త్వరలో ప్రకటించబడుతుంది. kheloindia.gov.in చూడండి.",
+        "🗓️ तिथियाँ: 11 – 22 दिसंबर 2026 (12 दिन)\n"
+        "👥 7,000+ युवा खिलाड़ी\n"
+        "🏅 27 खेल विधाएं + 2 प्रदर्शन\n"
+        "🏟️ 20 प्रतियोगिता स्थल\n"
+        "📍 8 मेज़बान जिले: {d}\n\n"
+        "⏳ खेल-वार / दिन-वार कार्यक्रम जल्द घोषित होगा। kheloindia.gov.in देखें।",
+    ),
+    "foot": ("ℹ️ Source: Sports Authority of Telangana. Check kheloindia.gov.in for updates.",
+             "ℹ️ మూలం: స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ. తాజా సమాచారం కోసం kheloindia.gov.in చూడండి.",
+             "ℹ️ स्रोत: स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना। ताज़ा जानकारी के लिए kheloindia.gov.in देखें।"),
+}
+
+
+def _sport(key, i):
+    name = SPORTS[key][i]
+    return f"{name} ({L['demo'][i]})" if key in DEMO else name
+
+
+def venues_text(i):
+    lines = [f"🏟️ **{L['head'][i]} – {L['venues'][i]}**", L["dates"][i], ""]
+    for dkey in ("hyd", "rr", "mm"):
+        lines.append(f"📍 **{DISTRICTS[dkey][i]}**")
+        for n, d, venue, sports, km in VENUES:
+            if d == dkey:
+                lines.append(f"{n}. {venue} – {', '.join(_sport(s, i) for s in sports)}")
+        lines.append("")
+    lines.append(f"📍 **{L['other'][i]}**")
+    for n, d, venue, sports, km in VENUES:
+        if d not in ("hyd", "rr", "mm"):
+            lines.append(f"{n}. {DISTRICTS[d][i]} – {venue} – "
+                         f"{', '.join(_sport(s, i) for s in sports)} ({km} km)")
+    lines += ["", L["foot"][i]]
+    return "\n".join(lines)
+
+
+def disciplines_text(i):
+    where = {}
+    for n, d, venue, sports, km in VENUES:
+        for s in sports:
+            where.setdefault(s, []).append(f"{venue}, {DISTRICTS[d][i]}")
+    comp = sorted((k for k in SPORTS if k not in DEMO), key=lambda k: SPORTS[k][0])
+    lines = [f"🏅 **{L['head'][i]} – {L['disc'][i]}**", L["dates"][i], ""]
+    for k in comp:
+        lines.append(f"• **{SPORTS[k][i]}** – {'; '.join(where[k])}")
+    lines += ["", L["demo_head"][i]]
+    for k in sorted(DEMO):
+        lines.append(f"• **{SPORTS[k][i]}** – {'; '.join(where[k])}")
+    lines += ["", L["foot"][i]]
+    return "\n".join(lines)
+
+
+def schedule_text(i):
+    dlist = ", ".join(DISTRICTS[k][i] for k in DISTRICTS)
+    return (f"📅 **{L['head'][i]} – {L['sched'][i]}**\n\n"
+            + L["sched_body"][i].format(d=dlist) + "\n\n" + L["foot"][i])
+
+
+KI_TRANSLATIONS = {}
+for _i, _lang in enumerate(LANGS):
+    KI_TRANSLATIONS[("TXT_KI_VENUES", _lang)] = {"text": venues_text(_i), "buttons": []}
+    KI_TRANSLATIONS[("TXT_KI_DISCIPLINES", _lang)] = {"text": disciplines_text(_i), "buttons": []}
+    KI_TRANSLATIONS[("TXT_KI_SCHEDULE", _lang)] = {"text": schedule_text(_i), "buttons": []}
+
+
+if __name__ == "__main__":
+    # Preview: python3 -m bots.ki_data
+    for key in ("TXT_KI_VENUES", "TXT_KI_DISCIPLINES", "TXT_KI_SCHEDULE"):
+        print(KI_TRANSLATIONS[(key, "en")]["text"])
+        print("-" * 60)

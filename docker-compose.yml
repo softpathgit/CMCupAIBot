@@ -1,0 +1,84 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant-server
+    restart: always
+    ports:
+      - "6333:6333"
+    volumes:
+      - ./data/qdrant_data:/qdrant/storage
+    environment:
+      - QDRANT__SERVICE__GRPC_PORT=6334
+
+  # Reserved for future app features — not referenced by the Python API today.
+  redis:
+    image: redis:alpine
+    container_name: redis-server
+    profiles: ["extras"]
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: [ "CMD", "redis-cli", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  db:
+    image: postgres:15-alpine
+    container_name: postgres-db
+    profiles: ["extras"]
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: rag_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U postgres" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build: .
+    container_name: chatbot-api
+    depends_on:
+      - qdrant
+    ports:
+      - "8000:8000"
+    environment:
+      - QDRANT_URL=http://qdrant-server:6333
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - OPENAI_API_KEY=${OPENAI_API_KEY}
+      - PORT=8000
+      # Retriever fallback when no session; per-session collection comes from bots/registry BotProfile.
+      - RAG_COLLECTION_NAME=${RAG_COLLECTION_NAME:-rag_knowledge_base_gemini}
+      - RAG_COLLECTION_CMCUP=${RAG_COLLECTION_CMCUP:-rag_knowledge_base_gemini}
+      - RAG_COLLECTION_REGULAR=${RAG_COLLECTION_REGULAR:-rag_knowledge_base_regular}
+    volumes:
+      - ./rag_db.sqlite:/app/rag_db.sqlite
+      - ./data:/app/data
+      - ./.env:/app/.env
+    restart: always
+
+  ingest:
+    build: .
+    container_name: chatbot-ingest
+    profiles: ["ingest"]
+    depends_on:
+      - qdrant
+    environment:
+      - QDRANT_URL=http://qdrant-server:6333
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - INGEST_BOT_ID=${INGEST_BOT_ID:-cmcup}
+    volumes:
+      - ./data:/app/data
+      - ./.env:/app/.env
+    command: ["python", "ingest_full_gemini.py"]
+
+volumes:
+  postgres_data:

@@ -1,0 +1,26 @@
+{
+  "site": "https://www.kheloindia.gov.in/",
+  "pages": [
+    {
+      "url": "https://www.kheloindia.gov.in/",
+      "title": "The Gateway\nto Indian Sports",
+      "file": "data\\web_scraped\\www.kheloindia.gov.in\\home.md",
+      "chars": 1483
+    },
+    {
+      "url": "https://www.kheloindia.gov.in/website-policies",
+      "title": "Governance Framework",
+      "file": "data\\web_scraped\\www.kheloindia.gov.in\\website-policies.md",
+      "chars": 1477
+    },
+    {
+      "url": "https://www.kheloindia.gov.in/data-privacy-policy",
+      "title": "Data Privacy and Data Protection Policy",
+      "file": "data\\web_scraped\\www.kheloindia.gov.in\\data-privacy-policy.md",
+      "chars": 11720
+    }
+  ],
+  "pdfs": [],
+  "skipped": 49,
+  "errors": 1
+}
