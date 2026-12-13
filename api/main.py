@@ -488,6 +488,12 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     """
     if SINGLE_BOT_ID == "khelo_india":
         raw_query = _single_bot_rewrite(raw_query, session_id)
+        # Thanks / ok / bye -> "Welcome! ..."; good morning / namaste -> Sports Mithra menu (like "Hi")
+        _kind = _courtesy_kind(raw_query)
+        if _kind == "greet":
+            raw_query = "hi"
+        elif _kind == "thanks":
+            return _courtesy_reply(raw_query, session_id)
         # CM Cup / Regular Trainee / Summer Camp questions: polite "Khelo Telangana only" reply.
         # (A bare "CMCUP" still opens the menu: WhatsApp sends it for an empty message.)
         if _KI_OFF_TOPIC.search(raw_query or "") and (raw_query or "").strip().lower() not in ("cmcup", "cm cup"):
@@ -560,6 +566,60 @@ async def _ki_only_answer(raw_query: str, session_id: str | None):
                       "hi": "ℹ️ इस प्रश्न का उत्तर अभी उपलब्ध नहीं है। नीचे के विकल्प आज़माएँ।"}.get(
             lang_code, "ℹ️ I don't have an answer to that yet. Try one of the options below.") + "\n\n" + fb["text"]
         return create_api_response(fb, "error_handler", session_id)
+
+
+# Courtesy messages (whole message only, so "thanks, where is judo?" is still answered normally)
+_COURTESY_THANKS = {
+    "thank you", "thankyou", "thanku", "thank u", "thanks", "thanx", "thnx", "thx", "tq", "ty", "tnx",
+    "thank you so much", "thanks a lot", "thank you very much", "many thanks", "thanks so much", "tysm",
+    "ok", "okay", "okk", "okkk", "ok thanks", "ok thank you", "okay thanks", "okay thank you", "ok ji", "k", "kk",
+    "fine", "cool", "nice", "good", "great", "super", "awesome", "perfect", "got it", "understood", "noted",
+    "great thanks", "nice thanks", "good thanks", "super thanks", "thank you sir", "thanks sir", "thank you madam",
+    "bye", "bye bye", "goodbye", "good bye", "see you", "see you later", "tata", "good night", "gn",
+    "dhanyavad", "dhanyavaad", "dhanyavadalu", "dhanyavaadalu", "shukriya", "theek hai", "thik hai", "sare", "saree",
+    "ధన్యవాదాలు", "ధన్యవాదం", "థాంక్స్", "థాంక్యూ", "థాంక్ యూ", "సరే", "సరే అండి", "ఓకే", "బై", "చాలా ధన్యవాదాలు",
+    "धन्यवाद", "बहुत धन्यवाद", "बहुत बहुत धन्यवाद", "शुक्रिया", "थैंक्स", "थैंक यू", "ठीक है", "अच्छा", "ओके", "बाय",
+}
+_COURTESY_GREET = {
+    "hey", "hii", "hiii", "hai", "helo", "hello there", "hi there", "good morning", "good afternoon", "good evening",
+    "gm", "namaste", "namaskar", "namaskaram", "namasthe", "హాయ్", "హలో", "నమస్తే", "నమస్కారం", "శుభోదయం",
+    "नमस्ते", "नमस्कार", "हाय", "हेलो", "सुप्रभात",
+}
+_COURTESY_STRIP = re.compile(r"[.,!?;:'\"~*()\-]+|[\U0001F000-\U0001FFFF\u2600-\u27BF\uFE0F\u200d]+")
+_COURTESY_MSG = {
+    "en": "You're welcome! 😊 If you need any further information about the Khelo India Youth Games 2026, Telangana, I'm happy to help.",
+    "te": "మీకు స్వాగతం! 😊 ఖేలో ఇండియా యూత్ గేమ్స్ 2026, తెలంగాణ గురించి మరేదైనా సమాచారం కావాలంటే, సహాయం చేయడానికి నేను సిద్ధంగా ఉన్నాను.",
+    "hi": "आपका स्वागत है! 😊 खेलो इंडिया यूथ गेम्स 2026, तेलंगाना के बारे में कोई और जानकारी चाहिए, तो मैं सहायता के लिए तैयार हूँ।",
+}
+_COURTESY_BYE_MSG = {
+    "en": "Thank you for reaching out! 🙏 Have a great day, and all the best to every athlete at the Khelo India Youth Games 2026.",
+    "te": "సంప్రదించినందుకు ధన్యవాదాలు! 🙏 మీ రోజు శుభంగా గడవాలి. ఖేలో ఇండియా యూత్ గేమ్స్ 2026లో క్రీడాకారులందరికీ శుభాకాంక్షలు.",
+    "hi": "संपर्क करने के लिए धन्यवाद! 🙏 आपका दिन शुभ हो। खेलो इंडिया यूथ गेम्स 2026 के सभी खिलाड़ियों को शुभकामनाएँ।",
+}
+_COURTESY_BYE = {"bye", "bye bye", "goodbye", "good bye", "see you", "see you later", "tata", "good night", "gn", "బై", "बाय"}
+
+
+def _courtesy_kind(raw_query: str) -> str | None:
+    raw = (raw_query or "").strip()
+    q = " ".join(_COURTESY_STRIP.sub(" ", raw.lower()).split())
+    if not q:
+        return "thanks" if raw else None   # only 👍 / 🙏 / 😊
+    if q in _COURTESY_THANKS:
+        return "thanks"
+    if q in _COURTESY_GREET:
+        return "greet"
+    return None
+
+
+def _courtesy_reply(raw_query: str, session_id: str | None):
+    from bots.ki_data import main_menu as _ki_main_menu, _lang_index as _ki_li
+    from rag.llm_manager import script_language as _script_lang
+    lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
+    lang = {"Telugu": "te", "Hindi": "hi"}.get(_script_lang(raw_query) or "", lang)
+    q = " ".join(_COURTESY_STRIP.sub(" ", (raw_query or "").lower()).split())
+    msgs = _COURTESY_BYE_MSG if q in _COURTESY_BYE else _COURTESY_MSG
+    return create_api_response({"text": msgs.get(lang, msgs["en"]),
+                                "buttons": _ki_main_menu(_ki_li(lang))["buttons"]}, "menu_system", session_id)
 
 
 def _single_bot_rewrite(raw_query: str, session_id: str | None) -> str:
