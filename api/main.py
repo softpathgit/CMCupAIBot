@@ -488,6 +488,10 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     """
     if SINGLE_BOT_ID == "khelo_india":
         raw_query = _single_bot_rewrite(raw_query, session_id)
+        # CM Cup / Regular Trainee / Summer Camp questions: polite "Khelo Telangana only" reply.
+        # (A bare "CMCUP" still opens the menu: WhatsApp sends it for an empty message.)
+        if _KI_OFF_TOPIC.search(raw_query or "") and (raw_query or "").strip().lower() not in ("cmcup", "cm cup"):
+            return _ki_only_reply(session_id)
     sess = SESSION_DATA.get(session_id, {}) if session_id else {}
     bid = resolve_session_bot_id(sess)
     with bot_context(bid):
@@ -506,6 +510,56 @@ from bots.registry import SINGLE_BOT_ID
 # Anything that would open the picker or another bot goes to the Sports Mithra home instead.
 _SINGLE_BOT_TO_HOME = {"switch_bot", "ki_4", "bot_cmcup", "bot_regular", "bot_summer", "lang_menu"}
 _SINGLE_BOT_LANG = {"lang_en": "ki_lang_en", "lang_te": "ki_lang_te", "lang_hi": "ki_lang_hi"}
+
+
+# Questions about the other programmes get a polite "Khelo Telangana only" reply, without asking the AI.
+_KI_OFF_TOPIC = re.compile(
+    r"\bcm\s*'?s?\s*cup\b|\bcmcup\b|chief\s+minister'?s?\s+cup|regular\s+trainee|summer\s+camp"
+    r"|సీఎం\s*కప్|ముఖ్యమంత్రి\s*కప్|సమ్మర్\s*క్యాంప్|రెగ్యులర్\s*ట్రైనీ"
+    r"|सीएम\s*कप|मुख्यमंत्री\s*कप|समर\s*कैंप|रेगुलर\s*ट्रेनी",
+    re.IGNORECASE,
+)
+_KI_ONLY_MSG = (
+    "ℹ️ I can help only with **Khelo Telangana** (Khelo India Youth Games 2026). Please ask about the venues, disciplines or schedule, or pick an option below.",
+    "ℹ️ నేను **ఖేలో తెలంగాణ** (ఖేలో ఇండియా యూత్ గేమ్స్ 2026) గురించి మాత్రమే సహాయం చేయగలను. వేదికలు, క్రీడా విభాగాలు లేదా షెడ్యూల్ గురించి అడగండి, లేదా క్రింది ఎంపికను ఎంచుకోండి.",
+    "ℹ️ मैं केवल **खेलो तेलंगाना** (खेलो इंडिया यूथ गेम्स 2026) के बारे में मदद कर सकता हूँ। कृपया स्थान, खेल विधाएं या कार्यक्रम के बारे में पूछें, या नीचे से एक विकल्प चुनें।",
+)
+
+
+def _ki_only_reply(session_id, source="khelo_india"):
+    from bots.ki_data import main_menu as _ki_main_menu, _lang_index as _ki_li
+    i = _ki_li(SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en")
+    return create_api_response({"text": _KI_ONLY_MSG[i], "buttons": _ki_main_menu(i)["buttons"]}, source, session_id)
+
+
+async def _ki_only_answer(raw_query: str, session_id: str | None):
+    """Sports Mithra free-text question not covered by bots/ki_data.py: Khelo-only RAG."""
+    query = (raw_query or "").strip()
+    if _KI_OFF_TOPIC.search(query):
+        return _ki_only_reply(session_id)
+    lang_code = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
+    lang_name = {"en": "English", "te": "Telugu", "hi": "Hindi"}.get(lang_code, "English")
+    try:
+        rag = get_or_init_rag_chain(session_id)
+        if not rag:
+            return create_api_response("The AI Brain is initializing. Please try again in 10 seconds.", "system", session_id)
+        history = CHAT_SESSIONS.get(session_id, []) if session_id else []
+        result = rag.invoke({"question": query, "chat_history": history, "language": lang_name})
+        answer = result.get("response", "") if isinstance(result, dict) else str(result)
+        if "OUT_OF_SCOPE" in (answer or "") or _KI_OFF_TOPIC.search(answer or ""):
+            return _ki_only_reply(session_id)
+        if session_id:
+            history = history + [("User", query), ("AI", answer)]
+            CHAT_SESSIONS[session_id] = history[-20:]
+        return create_api_response(answer, "rag_knowledge_base", session_id)
+    except Exception as e:
+        print(f"Khelo RAG error: {e}")
+        from bots.ki_data import intro_answer as _ki_intro, _lang_index as _ki_li
+        fb = _ki_intro(_ki_li(lang_code))
+        fb["text"] = {"te": "ℹ️ ఈ ప్రశ్నకు ఇప్పుడు సమాధానం లేదు. క్రింది ఎంపికలను ప్రయత్నించండి.",
+                      "hi": "ℹ️ इस प्रश्न का उत्तर अभी उपलब्ध नहीं है। नीचे के विकल्प आज़माएँ।"}.get(
+            lang_code, "ℹ️ I don't have an answer to that yet. Try one of the options below.") + "\n\n" + fb["text"]
+        return create_api_response(fb, "error_handler", session_id)
 
 
 def _single_bot_rewrite(raw_query: str, session_id: str | None) -> str:
@@ -719,6 +773,9 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
             return create_api_response({"text": ki_sport_answer(_KI_SPORTS[user_query[9:]][0], _ki_lang),
                                         "buttons": [{"name": _KI_L["back"][_ki_li(_ki_lang)], "value": "ki_2"}]},
                                        "text", session_id)
+        if SINGLE_BOT_ID == "khelo_india" and user_query.startswith("rt_sport_"):
+            # Single-bot mode: no Regular Trainee details; an old button opens the Khelo details instead
+            return await _process_user_query_inner("ki_sport_" + user_query[9:], session_id, phone_number)
         if user_query.startswith("rt_sport_") and user_query[9:] in _KI_SPORTS:
             # button: Regular Trainee details for this sport
             _ki_key = user_query[9:]
@@ -743,10 +800,17 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
         if _ki_key:
             if ki_is_khelo_query(raw_query):
                 return create_api_response(ki_sport_answer(raw_query, _ki_lang), "text", session_id)
+            if SINGLE_BOT_ID == "khelo_india":
+                return await _process_user_query_inner("ki_sport_" + _ki_key, session_id, phone_number)
             return create_api_response(ki_choice_menu(_ki_key, _ki_lang), "menu_system", session_id)
         if ki_is_khelo_query(raw_query):
             return await _process_user_query_inner("bot_kheloindia", session_id, phone_number)
     # end Khelo India search
+
+    # Single-bot mode: only Khelo Telangana questions are answered. The CM Cup / Regular Trainee /
+    # Summer Camp lookups below (player status, officers, fixtures, SQL agent...) are skipped.
+    if SINGLE_BOT_ID == "khelo_india":
+        return await _ki_only_answer(raw_query, session_id)
 
     # Global Interceptor for Level Switching (Fix for Cross-Menu Navigation)
     if user_query.startswith("level_"):
@@ -2266,6 +2330,78 @@ async def extended_chat_endpoint():
 # --------------------------------------------------
 # 9. WhatsApp Endpoint
 # --------------------------------------------------
+# WhatsApp list messages allow at most 10 rows, each title at most 24 characters. Longer lists
+# (27 disciplines, 20 venues, 12 schedule days) were being cut off by WhatsApp, so the WhatsApp
+# endpoint sends them in pages: 8 options + "More" + "Back". The website gets the full list as before.
+_WA_MAX_ROWS = 10
+_WA_TITLE_MAX = 24
+_WA_MORE_VALUE = "wa_more"
+_WA_MORE_LABEL = {"en": "➡️ More", "te": "➡️ మరిన్ని", "hi": "➡️ और"}
+_WA_MORE_WORDS = {_WA_MORE_VALUE, "more", "next", "మరిన్ని", "और", *(v.lower() for v in _WA_MORE_LABEL.values())}
+
+
+def _wa_short(name: str) -> str:
+    name = str(name)
+    return name if len(name) <= _WA_TITLE_MAX else name[: _WA_TITLE_MAX - 1].rstrip() + "…"
+
+
+def _wa_is_back(btn: dict) -> bool:
+    n = str(btn.get("name", ""))
+    return n.startswith("⬅️") or n.lower().endswith("back")
+
+
+def _wa_build_page(text, items, back, session_id, first):
+    lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
+    room = _WA_MAX_ROWS - (1 if back else 0)
+    if len(items) > room:
+        page, rest = items[: room - 1], items[room - 1:]
+    else:
+        page, rest = items, []
+    menus = [dict(b, name=_wa_short(b.get("name", ""))) for b in page]
+    if rest:
+        menus.append({"name": _WA_MORE_LABEL.get(lang, _WA_MORE_LABEL["en"]), "value": _WA_MORE_VALUE})
+    if back:
+        menus.append(dict(back, name=_wa_short(back.get("name", ""))))
+    if session_id:
+        sd = SESSION_DATA.setdefault(session_id, {})
+        if rest:
+            sd["wa_more"] = {"text": text, "items": rest, "back": back}
+        else:
+            sd.pop("wa_more", None)
+    return menus
+
+
+def _wa_paginate(resp, session_id):
+    body = resp
+    if not isinstance(resp, dict):
+        try:
+            body = _ki_json.loads(resp.body)
+        except Exception:
+            return resp
+    menus = body.get("menus") or []
+    if session_id:
+        SESSION_DATA.setdefault(session_id, {}).pop("wa_more", None)
+    if len(menus) <= _WA_MAX_ROWS and all(len(str(b.get("name", ""))) <= _WA_TITLE_MAX for b in menus):
+        return resp
+    back = menus[-1] if menus and _wa_is_back(menus[-1]) else None
+    items = menus[:-1] if back else menus
+    body = dict(body)
+    body["menus"] = _wa_build_page(body.get("text", ""), items, back, session_id, True)
+    body["isMenusAvailable"] = bool(body["menus"])
+    return body
+
+
+def _wa_next_page(session_id):
+    sd = SESSION_DATA.get(session_id, {}) if session_id else {}
+    more = sd.get("wa_more")
+    if not more:
+        return None
+    lang = sd.get("language", "en")
+    head = {"en": "More options:", "te": "మరిన్ని ఎంపికలు:", "hi": "और विकल्प:"}.get(lang, "More options:")
+    menus = _wa_build_page(more["text"], more["items"], more["back"], session_id, False)
+    resp = create_api_response({"text": head, "buttons": menus}, "menu_system", session_id)
+    return resp
+
 @app.post("/whatsappchat")
 async def whatsapp_chat_endpoint(request: WhatsAppChatRequest):
     """
@@ -2298,9 +2434,15 @@ async def whatsapp_chat_endpoint(request: WhatsAppChatRequest):
         session_id = str(uuid.uuid4())
 
     try:
+        # "More" on a long WhatsApp list -> next page of the same list
+        if user_message.strip().lower() in _WA_MORE_WORDS:
+            page = _wa_next_page(session_id)
+            if page:
+                return page
         # Call the unified logic
         print(f"📱 WhatsApp Request from {session_id}: {user_message}")
-        return await process_user_query(user_message, session_id, phone_number=session_id)
+        resp = await process_user_query(user_message, session_id, phone_number=session_id)
+        return _wa_paginate(resp, session_id)
     except Exception as e:
         import traceback
         traceback.print_exc()

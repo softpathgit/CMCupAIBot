@@ -18,6 +18,12 @@ def _lower_keys(d: dict[str, dict]) -> dict[str, dict]:
 
 GLOBAL_NAV_MAP: dict[str, dict] = _lower_keys({**CMCUP_NAV, **RT_NAV, **SC_NAV, **KI_NAV})
 
+# Single-bot mode (bots/registry.py SINGLE_BOT_ID): only Sports Mithra buttons are recognised,
+# so CM Cup / Regular Trainee / Summer Camp shortcuts ("1.1", "3.2", ...) never answer.
+from bots.registry import SINGLE_BOT_ID as _SINGLE_BOT_ID
+if _SINGLE_BOT_ID == "khelo_india":
+    GLOBAL_NAV_MAP = _lower_keys(dict(KI_NAV))
+
 PARENT_MAP: dict[str, str] = {**CMCUP_PARENT_MAP, **RT_PARENT_MAP, **SC_PARENT_MAP, **KI_PARENT_MAP}
 
 

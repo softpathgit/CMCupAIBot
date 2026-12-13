@@ -27,6 +27,18 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
                       "as 'Your Khelo Telangana Sports Mithra', and related SATG sports programmes")
         fallback_url = "https://www.kheloindia.gov.in"
 
+    scope_rule = ""
+    if prompt_key == "khelo_india":
+        scope_rule = """
+    SCOPE RULE (STRICT, overrides everything above):
+    - Answer ONLY questions about the Khelo India Youth Games 2026 / Khelo Telangana (venues, disciplines,
+      schedule, participation, travel, accommodation, helpline and general KIYG information).
+    - The context may contain material about the Chief Minister's Cup (CM Cup), Regular Trainee, Summer Camp
+      or other programmes. NEVER use that material and never mention those programmes.
+    - If the question is about the CM Cup, Regular Trainee, Summer Camp, or anything not related to the
+      Khelo India Youth Games 2026, reply with exactly: OUT_OF_SCOPE
+"""
+
     if language == "English":
         language_rule = """CRITICAL INSTRUCTION - LANGUAGE:
     - Reply in **English**.
@@ -75,6 +87,7 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
     - **Type 4: Out of Scope**
       -> State: "I am the SATG Sports Assistant. I assist with sports-related queries." then provide contact details.
 
+{scope_rule}
     PRIORITY:
     - If you have the answer, give it directly in {language}.
     - **RESPONSE LANGUAGE: {language}** -> **YOU MUST RESPOND IN {language.upper()}{" USING THE NATIVE SCRIPT" if language != "English" else ""}.**
