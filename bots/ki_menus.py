@@ -54,3 +54,8 @@ KI_PARENT_MAP: dict[str, str] = {
 from bots.registry import SINGLE_BOT_ID as _SINGLE_BOT_ID
 if _SINGLE_BOT_ID == "khelo_india":
     KI_PARENT_MAP.pop(S.MENU_KI_MAIN, None)
+
+# Fixtures: Day -> sport -> fixtures (bots/ki_fixtures.py)
+from bots.ki_data import KI_FX_NAV, KI_FX_PARENTS
+KI_NAV.update(KI_FX_NAV)
+KI_PARENT_MAP.update(KI_FX_PARENTS)

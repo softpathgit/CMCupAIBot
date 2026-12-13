@@ -294,8 +294,9 @@ MAIN_MENU_ITEMS = (
     ("ki_1", ("1. Venues", "1. వేదికలు", "1. स्थान")),
     ("ki_2", ("2. Disciplines", "2. క్రీడా విభాగాలు", "2. खेल विधाएं")),
     ("ki_3", ("3. Schedule", "3. షెడ్యూల్", "3. कार्यक्रम")),
-    ("ki_help", ("4. Help & Language", "4. సహాయం & భాష", "4. सहायता और भाषा")),
-    ("ki_4", ("5. Switch Bot", "5. బాట్ మార్చండి", "5. बॉट बदलें")),
+    ("ki_fx", ("4. Fixtures", "4. ఫిక్స్చర్స్", "4. फिक्स्चर")),
+    ("ki_help", ("5. Help & Language", "5. సహాయం & భాష", "5. सहायता और भाषा")),
+    ("ki_4", ("6. Switch Bot", "6. బాట్ మార్చండి", "6. बॉट बदलें")),
 )
 
 # Single-bot mode (bots/registry.py SINGLE_BOT_ID): hide "Switch Bot" since there is nothing to switch to.
@@ -435,7 +436,7 @@ MENU_KI_VENUES = "MENU_KI_VENUES"
 # (with the "1. " prefix); the full list of sports is in the description and the message text.
 # (key, titles en/te/hi, sports)
 GROUPS = (
-    ("team",   ("Team Sports", "టీమ్ క్రీడలు", "टीम खेल"),
+    ("team",   ("Team Games", "టీమ్ గేమ్స్", "टीम गेम्स"),
      ("basketball", "football", "hockey", "kabaddi", "khokho", "softball", "volleyball")),
     ("racket", ("Racket Sports", "రాకెట్ క్రీడలు", "रैकेट खेल"),
      ("badminton", "tabletennis", "tennis")),
@@ -993,6 +994,11 @@ for _i, _lang in enumerate(LANGS):
         KI_TRANSLATIONS[(f"MENU_KI_DAY_{_d}", _lang)] = day_menu(_d, _i)
     for _v in [v for v in VENUES if v[3]]:   # venues with no games (Karimnagar) are not shown
         KI_TRANSLATIONS[(f"TXT_KI_VENUE_{_v[0]}", _lang)] = {"text": venue_detail_text(_v[0], _i), "buttons": []}
+
+# Fixtures menu (bots/ki_fixtures.py, data/fixtures/*.xlsx)
+from bots.ki_fixtures import fixtures_nav_and_translations as _fx
+KI_FX_NAV, KI_FX_PARENTS, _fx_tr = _fx(LANGS)
+KI_TRANSLATIONS.update(_fx_tr)
 
 
 if __name__ == "__main__":
