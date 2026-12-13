@@ -33,3 +33,9 @@ KI_PARENT_MAP: dict[str, str] = {
     MENU_KI_DISCIPLINES: S.MENU_KI_MAIN,
     MENU_KI_HELP: S.MENU_KI_MAIN,
 }
+
+# Single-bot mode (bots/registry.py SINGLE_BOT_ID): Sports Mithra is the top menu, so "Back" from it
+# says "already at main menu" instead of opening the bot picker.
+from bots.registry import SINGLE_BOT_ID as _SINGLE_BOT_ID
+if _SINGLE_BOT_ID == "khelo_india":
+    KI_PARENT_MAP.pop(S.MENU_KI_MAIN, None)

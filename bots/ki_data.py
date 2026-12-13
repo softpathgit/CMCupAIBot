@@ -289,11 +289,16 @@ MAIN_MENU_ITEMS = (
     ("ki_4", ("5. Switch Bot", "5. బాట్ మార్చండి", "5. बॉट बदलें")),
 )
 
+# Single-bot mode (bots/registry.py SINGLE_BOT_ID): hide "Switch Bot" since there is nothing to switch to.
+import os as _os
+if _os.getenv("SINGLE_BOT_ID", "khelo_india").strip() == "khelo_india":
+    MAIN_MENU_ITEMS = tuple(item for item in MAIN_MENU_ITEMS if item[0] != "ki_4")
+
 
 def main_menu(i):
     ask = ("Please select an option:", "దయచేసి ఒక ఎంపికను ఎంచుకోండి:", "कृपया एक विकल्प चुनें:")[i]
-    # "# " = centered title; the **bold** line right after it is centered under it (chatbot-Khelo.php / chatbot-cmcup.php)
-    return {"text": f"# 🏆 {TITLE[i]} 👋\n**📅 {SUBTITLE[i]}**\n\n{ask}",
+    # Two bold lines with no gap; chatbot-Khelo.php / chatbot-cmcup.php center them as a header (any other page shows them bold)
+    return {"text": f"**🏆 {TITLE[i]} 👋**\n**📅 {SUBTITLE[i]}**\n\n{ask}",
             "buttons": [{"name": names[i], "value": value} for value, names in MAIN_MENU_ITEMS]}
 
 

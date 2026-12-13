@@ -4,7 +4,11 @@ import os
 
 from bots.profile import BotProfile
 
-DEFAULT_BOT_ID = "cmcup"
+# Single-bot mode: only "Your Khelo Telangana Sports Mithra" is offered (no bot picker, no Switch Bot).
+# Set SINGLE_BOT_ID="" in .env to bring back the CM Cup / Regular Trainee / Summer Camp picker.
+SINGLE_BOT_ID = os.getenv("SINGLE_BOT_ID", "khelo_india").strip()
+
+DEFAULT_BOT_ID = "khelo_india" if SINGLE_BOT_ID == "khelo_india" else "cmcup"
 
 # Collection names can be overridden per deployment via env (defaults preserve current behavior).
 _CMCUP_COLLECTION = os.getenv("RAG_COLLECTION_CMCUP", "rag_knowledge_base_gemini")

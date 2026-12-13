@@ -563,6 +563,11 @@
         formatted = formatted.replace(/^## (.*$)/gm, '<h2 style="margin: 6px 0; font-size: 17px; font-weight: 700;">$1</h2>');
 
         // Convert # text to Heading 1 (centered, used for the Khelo Telangana title)
+        // Khelo Telangana welcome header: "**🏆 title**" + "**📅 dates**" at the top -> centered, no gap
+        formatted = formatted.replace(/^\*\*(🏆[^\n]*?)\*\*\n\*\*(📅[^\n]*?)\*\*[ \t]*\n?/, (m, title, sub) =>
+            '<div style="margin: 0; text-align: center; font-size: 18px; font-weight: 700; line-height: 1.3;">' + title + '</div>' +
+            '<div style="margin: 0; text-align: center; font-size: 14px; font-weight: 700; line-height: 1.3;">' + sub + '</div>');
+
         // A **bold** line right after the title is shown centered under it (Khelo Telangana: dates line)
         formatted = formatted.replace(/^# (.*)\n*(?:\*\*(.+?)\*\*[ \t]*\n?)?/gm, (m, title, sub) =>
             '<h1 style="margin: 0; font-size: 18px; font-weight: 700; text-align: center; line-height: 1.3;">' + title + '</h1>' +

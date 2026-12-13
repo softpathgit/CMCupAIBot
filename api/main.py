@@ -240,6 +240,10 @@ def get_menu_data(menu_name, session_id=None):
     if session_id:
         lang = SESSION_DATA.get(session_id, {}).get("language", "en")
     
+    # Single-bot mode: the bot picker is never shown; Sports Mithra's menu stands in for it.
+    if menu_name == MENU_BOT_SELECT and SINGLE_BOT_ID == "khelo_india":
+        menu_name = MENU_KI_MAIN
+
     print(f"DEBUG: get_menu_data called with {menu_name} [Lang: {lang}]")
     
     # 2. Return Translation Dict
@@ -482,10 +486,41 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
     """
     Unified Logic Handler: Menu -> SQL -> RAG
     """
+    if SINGLE_BOT_ID == "khelo_india":
+        raw_query = _single_bot_rewrite(raw_query, session_id)
     sess = SESSION_DATA.get(session_id, {}) if session_id else {}
     bid = resolve_session_bot_id(sess)
     with bot_context(bid):
-        return await _process_user_query_inner(raw_query, session_id, phone_number)
+        resp = await _process_user_query_inner(raw_query, session_id, phone_number)
+    if SINGLE_BOT_ID == "khelo_india" and session_id and SESSION_STATE.get(session_id) == MENU_BOT_SELECT:
+        SESSION_STATE[session_id] = MENU_KI_MAIN
+    return resp
+
+
+# --- Single-bot mode (Khelo Telangana Sports Mithra only) ---------------------------------
+# WhatsApp and every website open straight on the Sports Mithra menu; the bot picker
+# (CM Cup / Regular Trainee / Summer Camp) and "Switch Bot" never appear.
+# The other bots' code is untouched: set SINGLE_BOT_ID="" in .env to bring the picker back.
+from bots.registry import SINGLE_BOT_ID
+
+# Anything that would open the picker or another bot goes to the Sports Mithra home instead.
+_SINGLE_BOT_TO_HOME = {"switch_bot", "ki_4", "bot_cmcup", "bot_regular", "bot_summer", "lang_menu"}
+_SINGLE_BOT_LANG = {"lang_en": "ki_lang_en", "lang_te": "ki_lang_te", "lang_hi": "ki_lang_hi"}
+
+
+def _single_bot_rewrite(raw_query: str, session_id: str | None) -> str:
+    if session_id:
+        sd = SESSION_DATA.setdefault(session_id, {})
+        sd["bot_id"] = "khelo_india"
+        sd["bot_main_menu"] = MENU_KI_MAIN
+        if SESSION_STATE.get(session_id) in (None, MENU_BOT_SELECT, MENU_PICK_LANGUAGE):
+            SESSION_STATE[session_id] = MENU_KI_MAIN
+    q = (raw_query or "").strip().lower()
+    if q in _SINGLE_BOT_TO_HOME:
+        return "bot_kheloindia"
+    if q in _SINGLE_BOT_LANG:
+        return _SINGLE_BOT_LANG[q]
+    return raw_query
 
 
 async def _process_user_query_inner(raw_query: str, session_id: str = None, phone_number: str = None):
