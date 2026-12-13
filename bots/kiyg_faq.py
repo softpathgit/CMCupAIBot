@@ -324,20 +324,20 @@ _add("website", [("website", "web site", "official site", "portal", "url", "link
      "🌐 पोस्टर में कोई आधिकारिक वेबसाइट नहीं दी गई है। ताज़ा जानकारी के लिए स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना की घोषणाएँ और "
      "https://www.kheloindia.gov.in देखें।")
 _add("visit", [("visit", "visitor", "spectator", "watch", "public", "audience", "entry", "సందర్శ", "ప్రేక్షక", "చూడవచ్చ", "दर्शक", "देखने", "प्रवेश")],
-     "👀 The 20 competition venues are listed under *Venues*. Visitor entry and access details have not been "
+     "👀 The 19 competition venues are listed under *Venues*. Visitor entry and access details have not been "
      "announced yet; please check official KIYG/SATG channels or the venue helpdesk.",
-     "👀 20 పోటీ వేదికలు *వేదికలు* విభాగంలో ఉన్నాయి. సందర్శకుల ప్రవేశ వివరాలు ఇంకా ప్రకటించలేదు; దయచేసి KIYG/SATG "
+     "👀 19 పోటీ వేదికలు *వేదికలు* విభాగంలో ఉన్నాయి. సందర్శకుల ప్రవేశ వివరాలు ఇంకా ప్రకటించలేదు; దయచేసి KIYG/SATG "
      "అధికారిక సమాచారం లేదా వేదిక హెల్ప్‌డెస్క్‌ను చూడండి.",
-     "👀 20 प्रतियोगिता स्थल *स्थान* में दिए गए हैं। दर्शकों के प्रवेश की जानकारी अभी घोषित नहीं हुई है; कृपया KIYG/SATG "
+     "👀 19 प्रतियोगिता स्थल *स्थान* में दिए गए हैं। दर्शकों के प्रवेश की जानकारी अभी घोषित नहीं हुई है; कृपया KIYG/SATG "
      "के आधिकारिक माध्यम या स्थल हेल्पडेस्क देखें।")
 
 # --- General event information (after the specific ones)
 _add("venues_hyd", [VENUE_WORD, HOW_MANY, ("hyderabad", "హైదరాబాద్", "हैदराबाद")],
-     "🏟️ Hyderabad has **6 venues**: KVBR Stadium (Yousufguda), RRC Indoor Stadium (Secunderabad), LB Indoor Stadium "
+     "🏟️ Hyderabad has **6 venues**: KVBR Stadium (Yousufguda – Basketball, Judo), RRC Indoor Stadium (Secunderabad), LB Indoor Stadium "
      "(Basheerbagh), Tennis Complex (LB Stadium), Water Sports Facility (Hussain Sagar) and OU Velodrome / Tukuguda ORR.",
-     "🏟️ హైదరాబాద్‌లో **6 వేదికలు**: KVBR స్టేడియం (యూసుఫ్‌గూడ), RRC ఇండోర్ స్టేడియం (సికింద్రాబాద్), LB ఇండోర్ స్టేడియం "
+     "🏟️ హైదరాబాద్‌లో **6 వేదికలు**: KVBR స్టేడియం (యూసుఫ్‌గూడ – బాస్కెట్‌బాల్, జూడో), RRC ఇండోర్ స్టేడియం (సికింద్రాబాద్), LB ఇండోర్ స్టేడియం "
      "(బషీర్‌బాగ్), టెన్నిస్ కాంప్లెక్స్ (LB స్టేడియం), వాటర్ స్పోర్ట్స్ ఫెసిలిటీ (హుస్సేన్ సాగర్), OU వెలోడ్రోమ్ / తుక్కుగూడ ORR.",
-     "🏟️ हैदराबाद में **6 स्थल** हैं: KVBR स्टेडियम (यूसुफगुडा), RRC इंडोर स्टेडियम (सिकंदराबाद), LB इंडोर स्टेडियम "
+     "🏟️ हैदराबाद में **6 स्थल** हैं: KVBR स्टेडियम (यूसुफगुडा – बास्केटबॉल, जूडो), RRC इंडोर स्टेडियम (सिकंदराबाद), LB इंडोर स्टेडियम "
      "(बशीरबाग), टेनिस कॉम्प्लेक्स (LB स्टेडियम), वॉटर स्पोर्ट्स फैसिलिटी (हुसैन सागर) और OU वेलोड्रोम / तुक्कुगुडा ORR।")
 _add("venues_rr", [VENUE_WORD, HOW_MANY, ("rangareddy", "ranga reddy", "rangareddi", "రంగారెడ్డి", "रंगारेड्डी", "रंगारेड्डी")],
      "🏟️ Rangareddy has **8 venues**: Gachibowli Indoor Stadium, Gachibowli Main Stadium, Gachibowli Hockey Stadium, "
@@ -355,10 +355,10 @@ _add("venues_mm", [VENUE_WORD, HOW_MANY, ("medchal", "malkajgiri", "hakimpet", "
      "🏟️ मेडचल-मलकाजगिरी में **1 स्थल** है: TGSS, हकीमपेट (भारोत्तोलन, फेंसिंग, मल्लखंब और कर्रा सामु)।")
 _add("other_districts", [("other district", "other host", "other place", "outside hyderabad", "ఇతర జిల్లా", "అన్య జిల్లా", "अन्य जिल", "दूसरे जिल")],
      "📍 Besides Hyderabad, Rangareddy and Medchal-Malkajgiri, competitions are hosted in **Hanumakonda** (Athletics), "
-     "**Karimnagar** (Judo), **Khammam** (Archery), **Mahabubnagar** (Kabaddi) and **Nizamabad** (Table Tennis).",
-     "📍 హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి కాకుండా **హనుమకొండ** (అథ్లెటిక్స్), **కరీంనగర్** (జూడో), "
+     "**Khammam** (Archery), **Mahabubnagar** (Kabaddi) and **Nizamabad** (Table Tennis).",
+     "📍 హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి కాకుండా **హనుమకొండ** (అథ్లెటిక్స్), "
      "**ఖమ్మం** (ఆర్చరీ), **మహబూబ్‌నగర్** (కబడ్డీ), **నిజామాబాద్** (టేబుల్ టెన్నిస్) జిల్లాల్లో పోటీలు జరుగుతాయి.",
-     "📍 हैदराबाद, रंगारेड्डी और मेडचल-मलकाजगिरी के अलावा **हनमकोंडा** (एथलेटिक्स), **करीमनगर** (जूडो), "
+     "📍 हैदराबाद, रंगारेड्डी और मेडचल-मलकाजगिरी के अलावा **हनमकोंडा** (एथलेटिक्स), "
      "**खम्मम** (तीरंदाजी), **महबूबनगर** (कबड्डी) और **निज़ामाबाद** (टेबल टेनिस) में प्रतियोगिताएँ होंगी।")
 _add("sports_list", [("which sports", "what sports", "which games", "what games", "list of sports", "sports list",
                       "sports included", "sports are included", "all sports", "ఏ క్రీడలు", "ఏయే క్రీడలు", "క్రీడల జాబితా",
@@ -377,29 +377,29 @@ _add("sports_list", [("which sports", "what sports", "which games", "what games"
      "27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल (सेलिंग, कर्रा सामु)। स्थान और तारीखों के लिए *खेल विधाएं* दबाएँ।",
      more="ki_2")
 _add("venue_count", [VENUE_WORD, HOW_MANY],
-     "🏟️ There are **20 competition venues** across 8 districts:\n"
+     "🏟️ There are **19 competition venues** across 7 districts:\n"
      "• Hyderabad – 6 · Rangareddy – 8 · Medchal-Malkajgiri – 1\n"
-     "• Hanumakonda, Karimnagar, Khammam, Mahabubnagar, Nizamabad – 1 each",
-     "🏟️ 8 జిల్లాల్లో **20 పోటీ వేదికలు** ఉన్నాయి:\n"
+     "• Hanumakonda, Khammam, Mahabubnagar, Nizamabad – 1 each",
+     "🏟️ 7 జిల్లాల్లో **19 పోటీ వేదికలు** ఉన్నాయి:\n"
      "• హైదరాబాద్ – 6 · రంగారెడ్డి – 8 · మేడ్చల్-మల్కాజ్‌గిరి – 1\n"
-     "• హనుమకొండ, కరీంనగర్, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్ – ఒక్కొక్కటి 1",
-     "🏟️ 8 जिलों में **20 प्रतियोगिता स्थल** हैं:\n"
+     "• హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్ – ఒక్కొక్కటి 1",
+     "🏟️ 7 जिलों में **19 प्रतियोगिता स्थल** हैं:\n"
      "• हैदराबाद – 6 · रंगारेड्डी – 8 · मेडचल-मलकाजगिरी – 1\n"
-     "• हनमकोंडा, करीमनगर, खम्मम, महबूबनगर, निज़ामाबाद – 1-1")
+     "• हनमकोंडा, खम्मम, महबूबनगर, निज़ामाबाद – 1-1")
 _add("district", [("district", "జిల్లా", "జిల్లాల", "जिला", "जिले", "ज़िला", "ज़िले")],
-     "📍 **8 host districts:** Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Karimnagar, Khammam, "
+     "📍 **7 host districts:** Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, "
      "Mahabubnagar and Nizamabad.\nCompetitions are not only in Hyderabad – they are spread across these districts.",
-     "📍 **8 ఆతిథ్య జిల్లాలు:** హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, కరీంనగర్, ఖమ్మం, "
+     "📍 **7 ఆతిథ్య జిల్లాలు:** హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, ఖమ్మం, "
      "మహబూబ్‌నగర్, నిజామాబాద్.\nపోటీలు హైదరాబాద్‌లో మాత్రమే కాదు – ఈ జిల్లాలన్నింటిలో జరుగుతాయి.",
-     "📍 **8 मेज़बान जिले:** हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, हनमकोंडा, करीमनगर, खम्मम, "
+     "📍 **7 मेज़बान जिले:** हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, हनमकोंडा, खम्मम, "
      "महबूबनगर और निज़ामाबाद।\nप्रतियोगिताएँ केवल हैदराबाद में नहीं, इन सभी जिलों में होंगी।")
 _add("only_hyd", [("only in hyderabad", "only hyderabad", "హైదరాబాద్‌లో మాత్రమే", "केवल हैदराबाद", "सिर्फ हैदराबाद")],
-     "No. Competitions are held across **8 host districts** in Telangana: Hyderabad, Rangareddy, Medchal-Malkajgiri, "
-     "Hanumakonda, Karimnagar, Khammam, Mahabubnagar and Nizamabad.",
-     "కాదు. పోటీలు తెలంగాణలోని **8 ఆతిథ్య జిల్లాల్లో** జరుగుతాయి: హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, "
-     "హనుమకొండ, కరీంనగర్, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
-     "नहीं। प्रतियोगिताएँ तेलंगाना के **8 मेज़बान जिलों** में होंगी: हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, "
-     "हनमकोंडा, करीमनगर, खम्मम, महबूबनगर और निज़ामाबाद।")
+     "No. Competitions are held across **7 host districts** in Telangana: Hyderabad, Rangareddy, Medchal-Malkajgiri, "
+     "Hanumakonda, Khammam, Mahabubnagar and Nizamabad.",
+     "కాదు. పోటీలు తెలంగాణలోని **7 ఆతిథ్య జిల్లాల్లో** జరుగుతాయి: హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, "
+     "హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
+     "नहीं। प्रतियोगिताएँ तेलंगाना के **7 मेज़बान जिलों** में होंगी: हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, "
+     "हनमकोंडा, खम्मम, महबूबनगर और निज़ामाबाद।")
 _add("athletes", [("athlete", "player", "participant", "క్రీడాకారు", "అథ్లెట్", "ఆటగాళ్ల", "खिलाड़ी", "एथलीट", "प्रतिभागी"), HOW_MANY],
      "🏃 More than **7,000 young athletes** are expected to participate.",
      "🏃 **7,000 మందికి పైగా యువ క్రీడాకారులు** పాల్గొంటారని అంచనా.",
@@ -450,12 +450,12 @@ _add("organiser", [("organis", "organiz", "host", "conduct", "coordinat", "respo
      "🏛️ KIYG 2026 की मेज़बानी **तेलंगाना सरकार** कर रही है और **स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना (SATG)** आयोजन का "
      "समन्वय कर रहा है।")
 _add("where", [WHERE, KHELO + ("event", "held", "ఈవెంట్", "జరుగు", "आयोजन", "होगा", "होंगे")],
-     "📍 KIYG 2026 will be held in **Telangana**, across **20 competition venues in 8 districts**: Hyderabad, "
-     "Rangareddy, Medchal-Malkajgiri, Hanumakonda, Karimnagar, Khammam, Mahabubnagar and Nizamabad.",
-     "📍 KIYG 2026 **తెలంగాణలో**, **8 జిల్లాల్లోని 20 పోటీ వేదికల్లో** జరుగుతుంది: హైదరాబాద్, రంగారెడ్డి, "
-     "మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, కరీంనగర్, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
-     "📍 KIYG 2026 **तेलंगाना** में **8 जिलों के 20 प्रतियोगिता स्थलों** पर होगा: हैदराबाद, रंगारेड्डी, "
-     "मेडचल-मलकाजगिरी, हनमकोंडा, करीमनगर, खम्मम, महबूबनगर और निज़ामाबाद।")
+     "📍 KIYG 2026 will be held in **Telangana**, across **19 competition venues in 7 districts**: Hyderabad, "
+     "Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, Mahabubnagar and Nizamabad.",
+     "📍 KIYG 2026 **తెలంగాణలో**, **7 జిల్లాల్లోని 19 పోటీ వేదికల్లో** జరుగుతుంది: హైదరాబాద్, రంగారెడ్డి, "
+     "మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
+     "📍 KIYG 2026 **तेलंगाना** में **7 जिलों के 19 प्रतियोगिता स्थलों** पर होगा: हैदराबाद, रंगारेड्डी, "
+     "मेडचल-मलकाजगिरी, हनमकोंडा, खम्मम, महबूबनगर और निज़ामाबाद।")
 _add("satg", [SATG],
      "SATG is the **Sports Authority of Telangana Government**. For KIYG 2026 it coordinates sports arrangements, "
      "infrastructure, athlete preparation, venue readiness and event activities in Telangana.\n"
@@ -471,15 +471,15 @@ _add("about", [("what is", "what's", "whats", "about", "tell me", "explain", "in
      "🏅 **Khelo India Youth Games 2026** is the **8th edition** of the Khelo India Youth Games, hosted by the "
      "**Government of Telangana** and coordinated by the **Sports Authority of Telangana (SATG)**.\n\n"
      "📅 11–22 December 2026\n🏃 7,000+ young athletes\n🏅 27 competitive sports + 2 demonstration sports\n"
-     "🏟️ 20 venues across 8 districts\n🦚 Mascot: Neelamani",
+     "🏟️ 19 venues across 7 districts\n🦚 Mascot: Neelamani",
      "🏅 **ఖేలో ఇండియా యూత్ గేమ్స్ 2026** ఖేలో ఇండియా యూత్ గేమ్స్ **8వ ఎడిషన్**; **తెలంగాణ ప్రభుత్వం** ఆతిథ్యం ఇస్తోంది, "
      "**స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ (SATG)** సమన్వయం చేస్తోంది.\n\n"
      "📅 11–22 డిసెంబర్ 2026\n🏃 7,000+ యువ క్రీడాకారులు\n🏅 27 పోటీ క్రీడలు + 2 ప్రదర్శన క్రీడలు\n"
-     "🏟️ 8 జిల్లాల్లో 20 వేదికలు\n🦚 మస్కట్: నీలమణి",
+     "🏟️ 7 జిల్లాల్లో 19 వేదికలు\n🦚 మస్కట్: నీలమణి",
      "🏅 **खेलो इंडिया यूथ गेम्स 2026** खेलो इंडिया यूथ गेम्स का **8वां संस्करण** है, जिसकी मेज़बानी **तेलंगाना सरकार** "
      "कर रही है और समन्वय **स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना (SATG)** कर रहा है।\n\n"
      "📅 11–22 दिसंबर 2026\n🏃 7,000+ युवा खिलाड़ी\n🏅 27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल\n"
-     "🏟️ 8 जिलों में 20 स्थल\n🦚 शुभंकर: नीलमणि", generic=True)
+     "🏟️ 7 जिलों में 19 स्थल\n🦚 शुभंकर: नीलमणि", generic=True)
 
 
 # Counting questions ("how many ...") are checked first, so words like "participate" or

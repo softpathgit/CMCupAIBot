@@ -736,7 +736,8 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
              return create_api_response(content, "menu_system", session_id)
 
     # Khelo India 8th Edition: number clicks (website turns numbered lines into number buttons)
-    if user_query.isdigit() and current_state in ("MENU_KI_MAIN", "MENU_KI_VENUES", "MENU_KI_HELP"):
+    if user_query.isdigit() and (current_state in ("MENU_KI_MAIN", "MENU_KI_VENUES", "MENU_KI_DISCIPLINES", "MENU_KI_HELP")
+                                 or str(current_state).startswith(("MENU_KI_VG_", "MENU_KI_VC_"))):
         from bots.ki_data import MAIN_MENU_ITEMS as _KI_MAIN_ITEMS, LANG_BUTTONS as _KI_LANG_BUTTONS
         _ki_n = int(user_query)
         _ki_key = None
@@ -748,10 +749,17 @@ async def _process_user_query_inner(raw_query: str, session_id: str = None, phon
                 _ki_key = _KI_LANG_BUTTONS[_ki_n - 1][0]
             elif _ki_n == len(_KI_LANG_BUTTONS) + 1:
                 _ki_key = "bot_kheloindia"
+        elif current_state in ("MENU_KI_VENUES", "MENU_KI_DISCIPLINES"):
+            # Venues: 1-6 = city, 7 = Back.  Disciplines: 1-6 = category, 7 = Back
+            from bots.ki_data import GROUPS as _KI_GROUPS, CITIES as _KI_CITIES, city_value as _ki_city_value
+            _opts = ([_ki_city_value(c) for c in _KI_CITIES] if current_state == "MENU_KI_VENUES"
+                     else [f"ki_dg_{g[0]}" for g in _KI_GROUPS])
+            if 1 <= _ki_n <= len(_opts):
+                _ki_key = _opts[_ki_n - 1]
+            elif _ki_n == len(_opts) + 1:
+                _ki_key = "bot_kheloindia"
         elif 1 <= _ki_n <= 20:
             _ki_key = f"ki_v_{_ki_n}"
-        elif current_state == "MENU_KI_VENUES" and _ki_n == 21:
-            _ki_key = "bot_kheloindia"
         if _ki_key:
             return await _process_user_query_inner(_ki_key, session_id, phone_number)
 
@@ -2335,6 +2343,7 @@ async def extended_chat_endpoint():
 # endpoint sends them in pages: 8 options + "More" + "Back". The website gets the full list as before.
 _WA_MAX_ROWS = 10
 _WA_TITLE_MAX = 24
+_WA_BODY_MAX = 1024
 _WA_MORE_VALUE = "wa_more"
 _WA_MORE_LABEL = {"en": "➡️ More", "te": "➡️ మరిన్ని", "hi": "➡️ और"}
 _WA_MORE_WORDS = {_WA_MORE_VALUE, "more", "next", "మరిన్ని", "और", *(v.lower() for v in _WA_MORE_LABEL.values())}
@@ -2381,10 +2390,20 @@ def _wa_paginate(resp, session_id):
     menus = body.get("menus") or []
     if session_id:
         SESSION_DATA.setdefault(session_id, {}).pop("wa_more", None)
+    if menus and len(body.get("text") or "") > _WA_BODY_MAX:
+        # A message with buttons may have at most 1024 characters of text (e.g. a busy schedule day).
+        # Send it as plain text instead (up to 4096) so nothing is cut; typing "back" still works.
+        lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
+        hint = {"te": "↩️ వెనక్కి వెళ్ళడానికి *back* అని టైప్ చేయండి.", "hi": "↩️ वापस जाने के लिए *back* लिखें।"}.get(
+            lang, "↩️ Type *back* to go back.")
+        body = dict(body, menus=[], isMenusAvailable=False, text=body["text"] + "\n\n" + hint)
+        return body
     if len(menus) <= _WA_MAX_ROWS and all(len(str(b.get("name", ""))) <= _WA_TITLE_MAX for b in menus):
         return resp
     back = menus[-1] if menus and _wa_is_back(menus[-1]) else None
     items = menus[:-1] if back else menus
+    if back and len(items) == _WA_MAX_ROWS:
+        back = None   # e.g. Schedule: 10 dates fit on one list; typing "back" or "menu" still works
     body = dict(body)
     body["menus"] = _wa_build_page(body.get("text", ""), items, back, session_id, True)
     body["isMenusAvailable"] = bool(body["menus"])

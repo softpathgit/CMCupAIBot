@@ -9,16 +9,16 @@ Source: Sports Authority of Telangana (SATG) event poster and official announcem
 🏃 More than 7,000 young athletes are expected to participate.
 
 ## How many competition venues are there? How many venues are in each district?
-🏟️ There are 20 competition venues across 8 districts:
+🏟️ There are 19 competition venues across 7 districts:
 • Hyderabad – 6 · Rangareddy – 8 · Medchal-Malkajgiri – 1
-• Hanumakonda, Karimnagar, Khammam, Mahabubnagar, Nizamabad – 1 each
+• Hanumakonda, Khammam, Mahabubnagar, Nizamabad – 1 each
 
 ## Which districts are hosting KIYG 2026?
-📍 8 host districts: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Karimnagar, Khammam, Mahabubnagar and Nizamabad.
+📍 7 host districts: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, Mahabubnagar and Nizamabad.
 Competitions are not only in Hyderabad – they are spread across these districts.
 
 ## Will competitions take place only in Hyderabad?
-No. Competitions are held across 8 host districts in Telangana: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Karimnagar, Khammam, Mahabubnagar and Nizamabad.
+No. Competitions are held across 7 host districts in Telangana: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, Mahabubnagar and Nizamabad.
 
 ## How many sports disciplines are included?
 🏅 29 disciplines in total: 27 competitive sports and 2 demonstration sports (Sailing and Karra Samu).
@@ -227,7 +227,7 @@ Hosting KIYG lets Telangana showcase its sporting infrastructure, culture and ho
 🏛️ KIYG 2026 is hosted by the Government of Telangana, and the Sports Authority of Telangana (SATG) coordinates the event.
 
 ## Where will KIYG 2026 be held?
-📍 KIYG 2026 will be held in Telangana, across 20 competition venues in 8 districts: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Karimnagar, Khammam, Mahabubnagar and Nizamabad.
+📍 KIYG 2026 will be held in Telangana, across 19 competition venues in 7 districts: Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, Mahabubnagar and Nizamabad.
 
 ## What is SATG?
 SATG is the Sports Authority of Telangana Government. For KIYG 2026 it coordinates sports arrangements, infrastructure, athlete preparation, venue readiness and event activities in Telangana.
@@ -239,7 +239,7 @@ SATG is the Sports Authority of Telangana Government. For KIYG 2026 it coordinat
 📅 11–22 December 2026
 🏃 7,000+ young athletes
 🏅 27 competitive sports + 2 demonstration sports
-🏟️ 20 venues across 8 districts
+🏟️ 19 venues across 7 districts
 🦚 Mascot: Neelamani
 
 🎯 Objective: to identify, encourage and promote young sporting talent across India.
@@ -275,7 +275,7 @@ SATG is the Sports Authority of Telangana Government. For KIYG 2026 it coordinat
 
 🗓️ Thursday, 17 December 2026
 • Archery – 17–20 Dec (4 days) · Khammam
-• Judo – 17–20 Dec (4 days) · Karimnagar
+• Judo – 17–20 Dec (4 days) · Hyderabad (KVBR Stadium, Yousufguda)
 • Kabaddi – 17–21 Dec (5 days) · Mahabubnagar
 • Softball – 17–21 Dec (5 days) · Rangareddy
 • Tennis – 17–21 Dec (5 days) · Hyderabad
@@ -303,7 +303,7 @@ Demonstration sports: Sailing 19-20 December 2026; Karra Samu 18-19 December 202
 📅 11–22 December 2026 · Telangana
 
 📍 Hyderabad
-• KVBR Stadium, Yousufguda – Basketball
+• KVBR Stadium, Yousufguda – Basketball, Judo
 • RRC Indoor Stadium, Secunderabad – Boxing, Wrestling
 • LB Indoor Stadium, Basheerbagh – Gatka, Thang-Ta
 • Tennis Complex, LB Stadium – Tennis
@@ -325,7 +325,6 @@ Demonstration sports: Sailing 19-20 December 2026; Karra Samu 18-19 December 202
 
 📍 Other host districts
 • Hanumakonda – JN Stadium – Athletics (135 km)
-• Karimnagar – Ambedkar Indoor Stadium – Judo (150 km)
 • Khammam – Sardar Patel Stadium – Archery (180 km)
 • Mahabubnagar – Indoor Stadium – Kabaddi (90 km)
 • Nizamabad – Navya Bharati Global School – Table Tennis (150 km)

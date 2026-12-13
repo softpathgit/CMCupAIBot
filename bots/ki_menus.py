@@ -17,8 +17,20 @@ KI_NAV: dict[str, dict] = {
 for _value, _code, _name in LANG_BUTTONS:
     KI_NAV[_value] = {"type": "set_language", "lang": _code, "home": S.MENU_KI_MAIN}
 
+# Venues / Disciplines -> pick a sport category -> its venues / sports
+from bots.ki_data import GROUPS
+for _g in GROUPS:
+    KI_NAV[f"ki_vg_{_g[0]}"] = {"type": "menu", "target": f"MENU_KI_VG_{_g[0]}"}
+    KI_NAV[f"ki_dg_{_g[0]}"] = {"type": "menu", "target": f"MENU_KI_DG_{_g[0]}"}
+
+# Venues -> pick a city -> its venues (a one-venue city opens the venue directly)
+from bots.ki_data import CITIES
+for _c in CITIES:
+    if len(_c[1]) > 1:
+        KI_NAV[f"ki_vc_{_c[0]}"] = {"type": "menu", "target": f"MENU_KI_VC_{_c[0]}"}
+
 # Tap a venue -> games held there + their schedule
-for _v in VENUES:
+for _v in [v for v in VENUES if v[3]]:
     KI_NAV[f"ki_v_{_v[0]}"] = {"type": "text", "key": f"TXT_KI_VENUE_{_v[0]}"}
 
 # Tap a date -> every game running that day
@@ -32,6 +44,9 @@ KI_PARENT_MAP: dict[str, str] = {
     MENU_KI_VENUES: S.MENU_KI_MAIN,
     MENU_KI_DISCIPLINES: S.MENU_KI_MAIN,
     MENU_KI_HELP: S.MENU_KI_MAIN,
+    **{f"MENU_KI_VG_{_g[0]}": MENU_KI_VENUES for _g in GROUPS},
+    **{f"MENU_KI_VC_{_c[0]}": MENU_KI_VENUES for _c in CITIES},
+    **{f"MENU_KI_DG_{_g[0]}": MENU_KI_DISCIPLINES for _g in GROUPS},
 }
 
 # Single-bot mode (bots/registry.py SINGLE_BOT_ID): Sports Mithra is the top menu, so "Back" from it

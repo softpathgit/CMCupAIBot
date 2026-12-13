@@ -56,7 +56,7 @@ SPORTS = {
 
 # (number, district, venue, sports, km from Hyderabad or None)
 VENUES = [
-    (1,  "hyd",  "KVBR Stadium, Yousufguda", ["basketball"], None),
+    (1,  "hyd",  "KVBR Stadium, Yousufguda", ["basketball", "judo"], None),
     (2,  "hyd",  "RRC Indoor Stadium, Secunderabad", ["boxing", "wrestling"], None),
     (3,  "hyd",  "LB Indoor Stadium, Basheerbagh", ["gatka", "thangta"], None),
     (4,  "hyd",  "Tennis Complex, LB Stadium", ["tennis"], None),
@@ -72,7 +72,7 @@ VENUES = [
     (14, "rr",   "Sreenidhi Deccan Football Club", ["football"], None),
     (15, "mm",   "TGSS, Hakimpet", ["mallakhamb", "weightlifting", "fencing"], None),
     (16, "hnk",  "JN Stadium", ["athletics"], 135),
-    (17, "knr",  "Ambedkar Indoor Stadium", ["judo"], 150),
+    (17, "knr",  "Ambedkar Indoor Stadium", [], 150),   # no games: Judo moved to KVBR Stadium (Prathap, 13 Dec)
     (18, "kmm",  "Sardar Patel Stadium", ["archery"], 180),
     (19, "mbnr", "Indoor Stadium", ["kabaddi"], 90),
     (20, "nzb",  "Navya Bharati Global School", ["tabletennis"], 150),
@@ -135,6 +135,11 @@ MAPQ = {
     20: "Navya Bharati Global School, Nizamabad",
 }
 
+# Exact map pins (latitude, longitude) where known; these win over the MAPQ name search.
+MAP_PINS = {
+    18: (17.2528868, 80.1616117),   # Sardar Patel Stadium, Khammam (pin from Prathap)
+}
+
 # Competition schedule (December 2026): sport -> [(first day, last day, part)]
 SCHEDULE = {
     "basketball":    [(11, 16, None)],
@@ -177,7 +182,7 @@ L = {
     "head": ("Khelo India Youth Games 2026 (8th Edition)",
              "ఖేలో ఇండియా యూత్ గేమ్స్ 2026 (8వ ఎడిషన్)",
              "खेलो इंडिया यूथ गेम्स 2026 (8वां संस्करण)"),
-    "venues": ("Venues (20)", "వేదికలు (20)", "स्थान (20)"),
+    "venues": ("Venues (19)", "వేదికలు (19)", "स्थान (19)"),
     "disc": ("Disciplines (27)", "క్రీడా విభాగాలు (27)", "खेल विधाएं (27)"),
     "sched": ("Competition Schedule", "పోటీల షెడ్యూల్", "प्रतियोगिता कार्यक्रम"),
     "dates": ("📅 11–22 December 2026 · Telangana",
@@ -273,8 +278,12 @@ def _full_date(day, i):
 def _maps_line(num, i):
     for n, d, venue, sports, km in VENUES:
         if n == num:
-            q = MAPQ.get(n, f"{venue}, {DISTRICTS[d][0]}, Telangana")
-            url = "https://www.google.com/maps/dir/?api=1&destination=" + _q(q, safe="")
+            if n in MAP_PINS:
+                lat, lng = MAP_PINS[n]
+                url = f"https://www.google.com/maps/dir/?api=1&destination={lat},{lng}"
+            else:
+                q = MAPQ.get(n, f"{venue}, {DISTRICTS[d][0]}, Telangana")
+                url = "https://www.google.com/maps/dir/?api=1&destination=" + _q(q, safe="")
             return f"[{L['map'][i]}]({url})"
     return ""
 
@@ -334,7 +343,7 @@ def venues_text(i):
         lines.append("")
     lines.append(f"📍 **{L['other'][i]}**")
     for n, d, venue, sports, km in VENUES:
-        if d not in MAIN_DISTRICTS:
+        if d not in MAIN_DISTRICTS and sports:
             lines.append(f"• {DISTRICTS[d][i]} – {_vn(n, i)} – "
                          f"{', '.join(SPORTS[s][i] for s in sports)} ({km} km)")
     return "\n".join(lines)
@@ -383,12 +392,16 @@ def _day_label(day, i):
     return f"{wd}, {day} {L['month'][i]}"
 
 
+# First date offered on the Schedule list (11 and 12 Dec are over). Typed dates still work for every day.
+SCHEDULE_MENU_FROM = 13
+
+
 def schedule_menu(i):
     """Header + ceremonies, then one button per date (value ki_d_<day>) plus Back."""
     text = (f"📅 **{L['head'][i]} – {L['sched'][i]}**\n\n{L['opening'][i]}\n{L['closing'][i]}"
             f"\n\n{L['pick_day'][i]}")
     buttons = [{"name": f"🗓️ {_day_label(d, i)}", "value": f"ki_d_{d}"}
-               for d in range(FIRST_DAY, LAST_DAY + 1)]
+               for d in range(max(FIRST_DAY, SCHEDULE_MENU_FROM), LAST_DAY + 1)]
     buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
     return {"text": text, "buttons": buttons}
 
@@ -417,11 +430,131 @@ def day_menu(day, i):
 
 MENU_KI_VENUES = "MENU_KI_VENUES"
 
+# Sport categories: Venues and Disciplines first ask for a category, so every list fits one
+# WhatsApp list (max 10 rows). Category titles stay within WhatsApp's 24-character row limit
+# (with the "1. " prefix); the full list of sports is in the description and the message text.
+# (key, titles en/te/hi, sports)
+GROUPS = (
+    ("team",   ("Team Sports", "టీమ్ క్రీడలు", "टीम खेल"),
+     ("basketball", "football", "hockey", "kabaddi", "khokho", "softball", "volleyball")),
+    ("racket", ("Racket Sports", "రాకెట్ క్రీడలు", "रैकेट खेल"),
+     ("badminton", "tabletennis", "tennis")),
+    ("combat", ("Combat & Martial Arts", "పోరాట క్రీడలు", "युद्ध कला खेल"),
+     ("boxing", "fencing", "gatka", "judo", "kalaripayattu", "thangta", "wrestling")),
+    ("race",   ("Athletics & Water", "అథ్లెటిక్స్ & ఈత", "एथलेटिक्स और जल खेल"),
+     ("athletics", "cycling", "rowing", "swimming")),
+    ("aim",    ("Shooting & Archery", "షూటింగ్ & ఆర్చరీ", "शूटिंग और तीरंदाजी"),
+     ("archery", "shooting", "weightlifting")),
+    ("gym",    ("Gymnastics & Yoga", "జిమ్నాస్టిక్స్ & యోగా", "जिम्नास्टिक्स और योग"),
+     ("gymnastics", "mallakhamb", "yogasana")),
+)
+_ZL = {
+    "pick_group": ("Select a category:", "ఒక విభాగాన్ని ఎంచుకోండి:", "एक श्रेणी चुनें:"),
+    "back_groups": ("⬅️ Back", "⬅️ వెనక్కి", "⬅️ वापस"),
+}
+
+
+def _group_sports(sports, i):
+    return ", ".join(SPORTS[s][i] for s in sports)
+
+
+def group_venues(sports):
+    """Venue numbers hosting any of these sports, in venue order."""
+    return [n for n, d, venue, vs, km in VENUES if any(s in vs for s in sports)]
+
+
+def _group_picker(i, kind):
+    """kind 'v' (venues) or 'd' (disciplines): one numbered button per category, plus Back."""
+    buttons, lines = [], []
+    for g, (key, titles, sports) in enumerate(GROUPS, 1):
+        buttons.append({"name": f"{g}. {titles[i]}", "value": f"ki_{kind}g_{key}",
+                        "description": _group_sports(sports, i)[:72]})
+        lines.append(f"• **{titles[i]}:** {_group_sports(sports, i)}")
+    buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
+    title = L["venues"][i] if kind == "v" else L["disc"][i]
+    icon = "🏟️" if kind == "v" else "🏅"
+    return {"text": f"{icon} **{L['head'][i]} – {title}**\n{L['dates'][i]}\n\n{_ZL['pick_group'][i]}",
+            "buttons": buttons}
+
+
+def group_venue_menu(group, i):
+    key, titles, sports = group
+    buttons = []
+    for n, d, venue, vs, km in VENUES:
+        if n in group_venues(sports):
+            here = ", ".join(SPORTS[s][i] for s in vs if s in sports)
+            buttons.append({"name": _vn(n, i), "value": f"ki_v_{n}",
+                            "description": f"{here} · {DISTRICTS[d][i]}"[:72]})
+    buttons.append({"name": _ZL["back_groups"][i], "value": "ki_1"})
+    lines = [f"• **{_vn(b_n, i)}** – " + ", ".join(SPORTS[s][i] for s in VENUES[b_n - 1][3] if s in sports)
+             for b_n in group_venues(sports)]
+    return {"text": f"🏟️ **{titles[i]}**\n\n" + "\n".join(lines) + f"\n\n{L['pick_venue'][i]}", "buttons": buttons}
+
+
+def group_disciplines_menu(group, i):
+    key, titles, sports = group
+    buttons = [{"name": SPORTS[s][i], "value": f"ki_sport_{s}"} for s in sports]
+    buttons.append({"name": _ZL["back_groups"][i], "value": "ki_2"})
+    return {"text": f"🏅 **{titles[i]}**\n\n{L['pick_disc'][i]}", "buttons": buttons}
+
+
+# Venues follow the KIYG 2026 poster: Hyderabad, Rangareddy, Medchal-Malkajgiri, Other Host Districts.
+# A group with one venue opens that venue directly. (key, names en/te/hi, venue numbers)
+CITIES = (
+    ("hyd",   DISTRICTS["hyd"], (1, 2, 3, 4, 5, 6)),
+    ("rr",    DISTRICTS["rr"],  (7, 8, 9, 10, 11, 12, 13, 14)),
+    ("mm",    DISTRICTS["mm"],  (15,)),
+    ("other", ("Other Host Districts", "ఇతర ఆతిథ్య జిల్లాలు", "अन्य मेज़बान जिले"), (16, 18, 19, 20)),
+)
+# Demonstration sports shown on the poster (not part of the 27 medal disciplines)
+DEMO_SPORTS = {
+    5:  ("Sailing (Demo)", "సెయిలింగ్ (డెమో)", "सेलिंग (डेमो)"),
+    15: ("Karra Samu (Demo)", "కర్ర సాము (డెమో)", "कर्रा सामु (डेमो)"),
+}
+_PICK_CITY = ("Select a region:", "ఒక ప్రాంతాన్ని ఎంచుకోండి:", "एक क्षेत्र चुनें:")
+_N_VENUES = ("{n} venues", "{n} వేదికలు", "{n} स्थान")
+_KM = ("{km} km from Hyderabad", "హైదరాబాద్ నుండి {km} కి.మీ", "हैदराबाद से {km} किमी")
+
+
+def city_value(city):
+    key, names, nums = city
+    return f"ki_v_{nums[0]}" if len(nums) == 1 else f"ki_vc_{key}"
+
 
 def venue_menu(i):
+    """Venues: pick a region first (see CITIES)."""
+    buttons = [{"name": f"{c}. {names[i]}", "value": city_value((key, names, nums)),
+                "description": _N_VENUES[i].format(n=len(nums)) if len(nums) > 1 else _vn(nums[0], i)}
+               for c, (key, names, nums) in enumerate(CITIES, 1)]
+    buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
+    return {"text": f"🏟️ **{L['head'][i]} – {L['venues'][i]}**\n{L['dates'][i]}\n\n{_PICK_CITY[i]}",
+            "buttons": buttons}
+
+
+def city_venue_menu(city, i):
+    """One region's venues. Other Host Districts: one row per district (sport, venue, distance)."""
+    key, names, nums = city
+    buttons, lines = [], []
+    for n in nums:
+        _n, d, venue, vs, km = VENUES[n - 1]
+        sports = " · ".join([SPORTS[sp][i] for sp in vs] + ([DEMO_SPORTS[n][i]] if n in DEMO_SPORTS else []))
+        if key == "other":
+            dist = _KM[i].format(km=km) if km else ""
+            buttons.append({"name": DISTRICTS[d][i], "value": f"ki_v_{n}",
+                            "description": f"{sports} · {_vn(n, i)}"[:72]})
+            lines.append(f"📍 **{DISTRICTS[d][i]}** – {sports}\n   {_vn(n, i)}" + (f" · {dist}" if dist else ""))
+        else:
+            buttons.append({"name": _vn(n, i), "value": f"ki_v_{n}", "description": sports[:72]})
+            lines.append(f"🏟️ **{_vn(n, i)}**\n   {sports}")
+    buttons.append({"name": L["back"][i], "value": "ki_1"})
+    head = f"🏟️ **{names[i]}** · {_N_VENUES[i].format(n=len(nums))}"
+    return {"text": head + "\n\n" + "\n".join(lines) + f"\n\n{L['pick_venue'][i]}", "buttons": buttons}
+
+
+def venue_menu_all(i):
     """Venues as buttons (value ki_v_<number>) plus Back."""
     buttons = [{"name": f"{n}. {_vn(n, i)} ({DISTRICTS[d][i]})", "value": f"ki_v_{n}"}
-               for n, d, venue, sports, km in VENUES]
+               for n, d, venue, sports, km in VENUES if sports]
     buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
     text = f"🏟️ **{L['head'][i]} – {L['venues'][i]}**\n{L['dates'][i]}\n\n{L['pick_venue'][i]}"
     return {"text": text, "buttons": buttons}
@@ -431,6 +564,11 @@ MENU_KI_DISCIPLINES = "MENU_KI_DISCIPLINES"
 
 
 def disciplines_menu(i):
+    """Disciplines: pick a sport category first (see GROUPS)."""
+    return _group_picker(i, "d")
+
+
+def disciplines_menu_all(i):
     """Disciplines as buttons (value ki_sport_<key>) plus Back."""
     buttons = [{"name": SPORTS[k][i], "value": f"ki_sport_{k}"}
                for k in sorted(SPORTS, key=lambda s: SPORTS[s][0])]
@@ -655,6 +793,8 @@ def find_venues(query):
     words = _re.findall(r"[a-z0-9]+", (query or "").lower())
     best, hits = 0, []
     for n, d, venue, sports, km in VENUES:
+        if not sports:
+            continue
         distinct, generic = _venue_tokens(n, d, venue)
         dn = sum(1 for t in distinct if _word_hit(t, words))
         if not dn:
@@ -687,11 +827,11 @@ def intro_answer(i):
         bot=BOT_NAME[i], dates=L["dates"][i],
         body=("Your Khelo Telangana Sports Mithra is the Sports Authority of Telangana's helper for the "
               "Khelo India Youth Games 2026 (8th Edition), hosted by Telangana. Ask me about the 27 "
-              "disciplines, the 20 venues, or the day-by-day competition schedule.",
+              "disciplines, the 19 venues, or the day-by-day competition schedule.",
               "మీ ఖేలో తెలంగాణ స్పోర్ట్స్ మిత్ర, తెలంగాణ ఆతిథ్యమిస్తున్న ఖేలో ఇండియా యూత్ గేమ్స్ 2026 (8వ ఎడిషన్) "
-              "కోసం స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ సహాయకుడు. 27 క్రీడలు, 20 వేదికలు లేదా రోజువారీ షెడ్యూల్ గురించి అడగండి.",
+              "కోసం స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ సహాయకుడు. 27 క్రీడలు, 19 వేదికలు లేదా రోజువారీ షెడ్యూల్ గురించి అడగండి.",
               "आपका खेलो तेलंगाना स्पोर्ट्स मित्र, तेलंगाना में आयोजित खेलो इंडिया यूथ गेम्स 2026 (8वां संस्करण) के लिए "
-              "स्पोर्ट्स अथॉरिटी ऑफ़ तेलंगाना का सहायक है। 27 खेलों, 20 स्थानों या दिन-वार कार्यक्रम के बारे में पूछें।")[i],
+              "स्पोर्ट्स अथॉरिटी ऑफ़ तेलंगाना का सहायक है। 27 खेलों, 19 स्थानों या दिन-वार कार्यक्रम के बारे में पूछें।")[i],
         ask=("Pick an option below or just type your question.",
              "క్రింది ఎంపికను ఎంచుకోండి లేదా మీ ప్రశ్నను టైప్ చేయండి.",
              "नीचे से एक विकल्प चुनें या अपना प्रश्न लिखें।")[i])
@@ -842,9 +982,15 @@ for _i, _lang in enumerate(LANGS):
     KI_TRANSLATIONS[(MENU_KI_VENUES, _lang)] = venue_menu(_i)
     KI_TRANSLATIONS[(MENU_KI_DISCIPLINES, _lang)] = disciplines_menu(_i)
     KI_TRANSLATIONS[(MENU_KI_SCHEDULE, _lang)] = schedule_menu(_i)
+    for _c in CITIES:
+        if len(_c[1]) > 1:
+            KI_TRANSLATIONS[(f"MENU_KI_VC_{_c[0]}", _lang)] = city_venue_menu(_c, _i)
+    for _g in GROUPS:
+        KI_TRANSLATIONS[(f"MENU_KI_VG_{_g[0]}", _lang)] = group_venue_menu(_g, _i)
+        KI_TRANSLATIONS[(f"MENU_KI_DG_{_g[0]}", _lang)] = group_disciplines_menu(_g, _i)
     for _d in range(FIRST_DAY, LAST_DAY + 1):
         KI_TRANSLATIONS[(f"MENU_KI_DAY_{_d}", _lang)] = day_menu(_d, _i)
-    for _v in VENUES:
+    for _v in [v for v in VENUES if v[3]]:   # venues with no games (Karimnagar) are not shown
         KI_TRANSLATIONS[(f"TXT_KI_VENUE_{_v[0]}", _lang)] = {"text": venue_detail_text(_v[0], _i), "buttons": []}
 
 
@@ -855,4 +1001,4 @@ if __name__ == "__main__":
     assert set(SPORTS) == in_venues == set(SCHEDULE), "sports, venues and schedule do not match"
     print(ki_choice_menu("athletics"))
     print(ki_sport_answer("atheletics"))
-    print("OK: 27 sports, 20 venues, schedule complete")
+    print("OK: 27 sports, 19 venues, schedule complete")
