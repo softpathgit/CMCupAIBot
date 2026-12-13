@@ -548,7 +548,8 @@ def city_venue_menu(city, i):
             lines.append(f"🏟️ **{_vn(n, i)}**\n   {sports}")
     buttons.append({"name": L["back"][i], "value": "ki_1"})
     head = f"🏟️ **{names[i]}** · {_N_VENUES[i].format(n=len(nums))}"
-    return {"text": head + "\n\n" + "\n".join(lines) + f"\n\n{L['pick_venue'][i]}", "buttons": buttons}
+    # Short text only: the venues are the buttons (their sports are in each row's description)
+    return {"text": head + f"\n\n{L['pick_venue'][i]}", "buttons": buttons}
 
 
 def venue_menu_all(i):
