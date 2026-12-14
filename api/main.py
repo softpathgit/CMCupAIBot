@@ -2498,6 +2498,34 @@ _WA_MORE_LABEL = {"en": "➡️ More", "te": "➡️ మరిన్ని", "hi
 _WA_MORE_WORDS = {_WA_MORE_VALUE, "more", "next", "మరిన్ని", "और", *(v.lower() for v in _WA_MORE_LABEL.values())}
 
 
+_WA_BOLD = re.compile(r"\*\*(.+?)\*\*", re.S)
+_WA_LINK = re.compile(r"\[([^\]]+)\]\((https?://[^)\s]+)\)")
+_WA_HEADING = re.compile(r"^#{1,6}\s*(.+)$", re.M)
+
+
+def _wa_format(text):
+    """Website Markdown -> WhatsApp formatting: **bold** -> *bold*, [label](url) -> label: url, # Heading -> *Heading*."""
+    if not isinstance(text, str) or not text:
+        return text
+    text = _WA_LINK.sub(lambda m: f"{m.group(1)}: {m.group(2)}", text)
+    text = _WA_HEADING.sub(lambda m: f"*{m.group(1).strip()}*", text)
+    text = _WA_BOLD.sub(lambda m: f"*{m.group(1).strip()}*", text)
+    return text.replace("***", "*")
+
+
+def _wa_finish(resp):
+    """Apply WhatsApp formatting to a response's text."""
+    if isinstance(resp, dict):
+        resp = dict(resp, text=_wa_format(resp.get("text")))
+        return resp
+    try:
+        body = _ki_json.loads(resp.body)
+        body["text"] = _wa_format(body.get("text"))
+        return body
+    except Exception:
+        return resp
+
+
 def _wa_short(name: str) -> str:
     name = str(name)
     return name if len(name) <= _WA_TITLE_MAX else name[: _WA_TITLE_MAX - 1].rstrip() + "…"
@@ -2606,11 +2634,11 @@ async def whatsapp_chat_endpoint(request: WhatsAppChatRequest):
         if user_message.strip().lower() in _WA_MORE_WORDS:
             page = _wa_next_page(session_id)
             if page:
-                return page
+                return _wa_finish(page)
         # Call the unified logic
         print(f"📱 WhatsApp Request from {session_id}: {user_message}")
         resp = await process_user_query(user_message, session_id, phone_number=session_id)
-        return _wa_paginate(resp, session_id)
+        return _wa_finish(_wa_paginate(resp, session_id))
     except Exception as e:
         import traceback
         traceback.print_exc()
