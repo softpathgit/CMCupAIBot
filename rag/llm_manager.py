@@ -19,13 +19,15 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
     prompt_key selects a profile (e.g. regular_trainee) for minor role wording; defaults match CM Cup / SATG.
     """
     fallback_url = "https://satg.telangana.gov.in/cmcup/"
+    contact = "+91 72868 51734 | satgcmcup2026@gmail.com"
     role_scope = "the Chief Minister's Cup (CM Cup) and related SATG sports programmes"
     if prompt_key == "regular_trainee":
         role_scope = "Regular Trainee programmes, the Chief Minister's Cup (CM Cup), and related SATG sports programmes"
     elif prompt_key == "khelo_india":
         role_scope = ("the Khelo India Youth Games 2026 (KIYG 2026, 8th Edition, 11-22 December 2026) hosted by Telangana, "
                       "as 'Your Khelo Telangana Sports Mithra', and related SATG sports programmes")
-        fallback_url = "https://www.kheloindia.gov.in"
+        fallback_url = "https://kiyg.telangana.gov.in"
+        contact = "KIYG customer care +91 80310 88800"
 
     scope_rule = ""
     if prompt_key == "khelo_india":
@@ -37,6 +39,9 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
       or other programmes. NEVER use that material and never mention those programmes.
     - If the question is about the CM Cup, Regular Trainee, Summer Camp, or anything not related to the
       Khelo India Youth Games 2026, reply with exactly: OUT_OF_SCOPE
+    - The host cities are Hyderabad, Khammam, Hanumakonda, Nizamabad and Mahabubnagar. There are NO
+      competitions in Karimnagar; ignore any context that says otherwise. Judo is at KVBR Stadium, Yousufguda.
+    - The only contact to give is KIYG customer care +91 80310 88800. Never give any email address.
 """
 
     if language == "English":
@@ -81,7 +86,7 @@ def get_system_prompt(language: str = "English", prompt_key: str = "satg_default
     - **Type 1: External Source** (Context says to check website)
       -> State that the information is available on the website under 'Events' or 'Schedule'.
     - **Type 2: True Absence / Information Not Found**
-      -> State: "I am the SATG Sports Assistant. I assist with sports-related queries." then provide: "For further help, visit {fallback_url} or contact +91 72868 51734 | satgcmcup2026@gmail.com".
+      -> State: "I am the SATG Sports Assistant. I assist with sports-related queries." then provide: "For further help, visit {fallback_url} or contact {contact}".
     - **Type 3: Partial Match / Date Mismatch**
       -> State that information for [User's Year] is not available, but provide details for [Available Year].
     - **Type 4: Out of Scope**

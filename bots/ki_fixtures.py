@@ -163,3 +163,56 @@ def fixtures_nav_and_translations(langs):
             nav[f"ki_fx_{d}_{_slug(s)}"] = {"type": "menu", "target": f"MENU_KI_FX_{d}_{_slug(s)}"}
             parents[f"MENU_KI_FX_{d}_{_slug(s)}"] = f"MENU_KI_FX_{d}"
     return nav, parents, tr
+
+
+# ---------------------------------------------------------------- free-text fixtures search
+FIXTURE_WORDS = ("fixture", "fixtures", "match", "matches", "fixtured", "draw", "pool",
+                 "ఫిక్స్చర్", "ఫిక్స్చర్స్", "మ్యాచ్", "మ్యాచ్‌లు", "फिक्स्चर", "मैच")
+T["at_venue"] = ("📅 **Fixtures at {v}**", "📅 **{v}లో ఫిక్స్చర్స్**", "📅 **{v} में फिक्स्चर**")
+T["for_sport"] = ("📅 **{s} fixtures**", "📅 **{s} ఫిక్స్చర్స్**", "📅 **{s} फिक्स्चर**")
+T["pick"] = ("Select one to see the fixtures:", "ఫిక్స్చర్స్ చూడటానికి ఒకదాన్ని ఎంచుకోండి:", "फिक्स्चर देखने के लिए एक चुनें:")
+T["all_days"] = ("🗓️ All days", "🗓️ అన్ని రోజులు", "🗓️ सभी दिन")
+
+
+def is_fixture_query(query):
+    q = (query or "").lower()
+    return any(w in q for w in FIXTURE_WORDS)
+
+
+def _btn_day(d, i):
+    return f"{T['day'][i].format(n=d - FIRST_DAY + 1)} · {d} {_MON[i]}"
+
+
+def fixtures_search(query, lang="en"):
+    """'Gachibowli fixtures', 'boxing matches', '13 December fixtures' -> fixtures (not the schedule)."""
+    from bots.ki_data import find_venues, find_sport, find_day, _lang_index, _vn, VENUES, _venue_of
+    i = _lang_index(lang)
+    back = {"name": T["all_days"][i], "value": "ki_fx"}
+    soon = {"text": T["soon"][i], "buttons": [back]}
+    day = find_day(query)
+    key = find_sport(query)
+    venues = [] if key else find_venues(query)
+    if day and not key and not venues:
+        return day_fixtures_menu(day, i) if FIRST_DAY <= day <= LAST_DAY else None
+    if key:
+        days = [d for d in sorted(FIXTURES) for s, e in FIXTURES[d].items() if e["key"] == key and (not day or d == day)]
+        if not days:
+            return {"text": T["for_sport"][i].format(s=SPORTS[key][i]) + "\n\n" + T["soon"][i], "buttons": [back]}
+        buttons = [{"name": _btn_day(d, i), "value": f"ki_fx_{d}_{_slug(s)}"}
+                   for d in days for s, e in FIXTURES[d].items() if e["key"] == key]
+        return {"text": T["for_sport"][i].format(s=SPORTS[key][i]) + "\n\n" + T["pick"][i], "buttons": buttons + [back]}
+    if venues:
+        vset = set(venues)
+        name = _vn(venues[0], i) if len(venues) == 1 else query.strip().split()[0].title()
+        buttons = []
+        for d in sorted(FIXTURES):
+            if day and d != day:
+                continue
+            for s, e in FIXTURES[d].items():
+                if e["key"] and _venue_of(e["key"])[0] in vset:
+                    buttons.append({"name": f"{_sport_name(s, e['key'], i)} · {d} {_MON[i]}"[:24],
+                                    "value": f"ki_fx_{d}_{_slug(s)}"})
+        if not buttons:
+            return {"text": T["at_venue"][i].format(v=name) + "\n\n" + T["soon"][i], "buttons": [back]}
+        return {"text": T["at_venue"][i].format(v=name) + "\n\n" + T["pick"][i], "buttons": buttons + [back]}
+    return None

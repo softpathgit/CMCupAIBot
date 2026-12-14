@@ -494,10 +494,19 @@ async def process_user_query(raw_query: str, session_id: str = None, phone_numbe
             raw_query = "hi"
         elif _kind == "thanks":
             return _courtesy_reply(raw_query, session_id)
+        # Karimnagar has no KIYG venue: say so instead of guessing a venue
+        if _KI_KARIMNAGAR.search(raw_query or ""):
+            return _ki_karimnagar_reply(session_id)
         # CM Cup / Regular Trainee / Summer Camp questions: polite "Khelo Telangana only" reply.
         # (A bare "CMCUP" still opens the menu: WhatsApp sends it for an empty message.)
         if _KI_OFF_TOPIC.search(raw_query or "") and (raw_query or "").strip().lower() not in ("cmcup", "cm cup"):
             return _ki_only_reply(session_id)
+        # Contact, fixtures and host-city questions have fixed answers
+        _routed = _ki_route_query(raw_query, session_id)
+        if isinstance(_routed, dict) and "__route__" in _routed:
+            raw_query = _routed["__route__"]          # e.g. "Hyderabad games" -> the Hyderabad venue list
+        elif _routed:
+            return _routed
     sess = SESSION_DATA.get(session_id, {}) if session_id else {}
     bid = resolve_session_bot_id(sess)
     with bot_context(bid):
@@ -620,6 +629,86 @@ def _courtesy_reply(raw_query: str, session_id: str | None):
     msgs = _COURTESY_BYE_MSG if q in _COURTESY_BYE else _COURTESY_MSG
     return create_api_response({"text": msgs.get(lang, msgs["en"]),
                                 "buttons": _ki_main_menu(_ki_li(lang))["buttons"]}, "menu_system", session_id)
+
+
+_KI_KARIMNAGAR = re.compile(r"karim\s*nagar|కరీంనగర్|करीमनगर", re.IGNORECASE)
+_KI_KARIMNAGAR_MSG = (
+    "ℹ️ There are no Khelo India Youth Games 2026 competitions in Karimnagar.\n\nThe games are held in "
+    "**Hyderabad, Khammam, Hanumakonda, Nizamabad and Mahabubnagar**. Tap *Venues* to see them.",
+    "ℹ️ కరీంనగర్‌లో ఖేలో ఇండియా యూత్ గేమ్స్ 2026 పోటీలు లేవు.\n\nపోటీలు **హైదరాబాద్, ఖమ్మం, హనుమకొండ, "
+    "నిజామాబాద్, మహబూబ్‌నగర్**లో జరుగుతాయి. వాటిని చూడటానికి *వేదికలు* నొక్కండి.",
+    "ℹ️ करीमनगर में खेलो इंडिया यूथ गेम्स 2026 की कोई प्रतियोगिता नहीं है।\n\nप्रतियोगिताएँ **हैदराबाद, खम्मम, हनमकोंडा, "
+    "निज़ामाबाद और महबूबनगर** में होंगी। इन्हें देखने के लिए *स्थान* दबाएँ।",
+)
+_KI_CONTACT = re.compile(r"\b(help\s*line|customer\s*care|contact|phone|mobile|e-?mail|mail\s*id|call\s+(you|us|number))\b"
+                         r"|హెల్ప్‌లైన్|సంప్రదించ|ఫోన్ నంబర్|ఈమెయిల్|ఇమెయిల్|కస్టమర్ కేర్|हेल्पलाइन|संपर्क|फोन नंबर|फ़ोन नंबर|ईमेल|कस्टमर केयर",
+                         re.IGNORECASE)
+_KI_CITY_ROUTE = (
+    (re.compile(r"hyderabad|హైదరాబాద్|हैदराबाद", re.I), "ki_vc_hyd"),
+    (re.compile(r"khammam|ఖమ్మం|खम्मम", re.I), "ki_v_18"),
+    (re.compile(r"hanumakonda|hanamkonda|warangal|హనుమకొండ|हनमकोंडा|हनुमकोंडा", re.I), "ki_v_16"),
+    (re.compile(r"nizamabad|నిజామాబాద్|निज़ामाबाद|निजामाबाद", re.I), "ki_v_20"),
+    (re.compile(r"mahabubnagar|mahbubnagar|మహబూబ్‌నగర్|महबूबनगर", re.I), "ki_v_19"),
+)
+
+
+def _ki_lang(session_id, raw_query=""):
+    from rag.llm_manager import script_language as _script_lang
+    lang = SESSION_DATA.get(session_id, {}).get("language", "en") if session_id else "en"
+    return {"Telugu": "te", "Hindi": "hi"}.get(_script_lang(raw_query or "") or "", lang)
+
+
+def _ki_karimnagar_reply(session_id):
+    from bots.ki_data import _lang_index as _ki_li, L as _KI_L
+    i = _ki_li(_ki_lang(session_id))
+    return create_api_response({"text": _KI_KARIMNAGAR_MSG[i],
+                                "buttons": [{"name": _KI_L["venues"][i].split(" (")[0], "value": "ki_1"},
+                                            {"name": _KI_L["back"][i], "value": "bot_kheloindia"}]},
+                               "khelo_india", session_id)
+
+
+def _ki_venue_has_games(n):
+    from bots.ki_data import VENUES as _KI_VENUES
+    return bool(_KI_VENUES[n - 1][3])
+
+
+def _ki_sport_names(n, i):
+    from bots.ki_data import VENUES as _KI_VENUES, SPORTS as _KI_SPORTS, DEMO_SPORTS as _KI_DEMO
+    names = [_KI_SPORTS[s][i] for s in _KI_VENUES[n - 1][3]]
+    return names + ([_KI_DEMO[n][i]] if n in _KI_DEMO else [])
+
+
+def _ki_route_query(raw_query, session_id):
+    """Typed questions with a fixed answer: contact -> Help, fixtures -> Fixtures, host city -> its venues.
+    Returns a response, {"__route__": button value} to continue as that button, or None."""
+    from bots.ki_data import find_sport, find_venues
+    from bots.ki_fixtures import is_fixture_query, fixtures_search
+    q = (raw_query or "").strip()
+    if not q or q.lower().startswith(("ki_", "bot_", "wa_", "lang_", "rt_")) or q.isdigit():
+        return None
+    if _KI_CONTACT.search(q):
+        return {"__route__": "ki_help"}
+    if is_fixture_query(q):
+        ans = fixtures_search(q, _ki_lang(session_id, q))
+        if ans:
+            return create_api_response(ans, "khelo_india", session_id)
+        return {"__route__": "ki_fx"}
+    venues = [] if find_sport(q) else [n for n in find_venues(q) if _ki_venue_has_games(n)]
+    if len(venues) == 1:
+        return {"__route__": f"ki_v_{venues[0]}"}       # "sports at KVBR stadium" -> only that venue's games
+    if venues:
+        from bots.ki_data import _vn, _lang_index as _ki_li, L as _KI_L, VENUES as _KI_VENUES
+        i = _ki_li(_ki_lang(session_id, q))
+        buttons = [{"name": _vn(n, i), "value": f"ki_v_{n}",
+                    "description": ", ".join(_ki_sport_names(n, i))[:72]} for n in venues]
+        lines = [f"🏟️ **{_vn(n, i)}** – " + ", ".join(_ki_sport_names(n, i)) for n in venues]
+        return create_api_response({"text": "\n".join(lines) + "\n\n" + _KI_L["pick_venue"][i], "buttons": buttons},
+                                   "khelo_india", session_id)
+    if not find_sport(q):
+        for rx, value in _KI_CITY_ROUTE:
+            if rx.search(q):
+                return {"__route__": value}
+    return None
 
 
 def _single_bot_rewrite(raw_query: str, session_id: str | None) -> str:

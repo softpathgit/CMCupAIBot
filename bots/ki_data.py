@@ -313,22 +313,18 @@ def main_menu(i):
 
 
 MENU_KI_HELP = "MENU_KI_HELP"
-HELPLINE = "+91 72868 51734"
-HELP_EMAIL = "satgcmcup2026@gmail.com"
+HELPLINE = "+91 80310 88800"   # KIYG customer care (no email is shown)
 # Language buttons on the Help & Language menu: value -> language code
 LANG_BUTTONS = (("ki_lang_en", "en", "English"), ("ki_lang_te", "te", "తెలుగు (Telugu)"), ("ki_lang_hi", "hi", "हिन्दी (Hindi)"))
 
 
 def help_menu(i):
-    """Help & Language: helpline, email, and one button per language (same layout as Regular Trainee)."""
+    """Help & Language: customer care number and one button per language."""
     text = (
-        ("🌐 **Help & Language**\n\n**Helpline Number**\n📞 {tel}\n\n**Email Support**\n"
-         "Please reach us at: {mail}\n\n**Change Language** — choose below:"),
-        ("🌐 **సహాయం & భాష**\n\n**హెల్ప్‌లైన్ నంబర్**\n📞 {tel}\n\n**ఇమెయిల్ మద్దతు**\n"
-         "దయచేసి మమ్మల్ని సంప్రదించండి: {mail}\n\n**భాష మార్చండి** — క్రింద ఒకదాన్ని ఎంచుకోండి:"),
-        ("🌐 **सहायता और भाषा**\n\n**हेल्पलाइन नंबर**\n📞 {tel}\n\n**ईमेल सहायता**\n"
-         "कृपया हमसे संपर्क करें: {mail}\n\n**भाषा बदलें** — नीचे चुनें:"),
-    )[i].format(tel=HELPLINE, mail=HELP_EMAIL)
+        "🌐 **Help & Language**\n\n**Customer Care**\n📞 {tel}\n\n**Change Language** — choose below:",
+        "🌐 **సహాయం & భాష**\n\n**కస్టమర్ కేర్**\n📞 {tel}\n\n**భాష మార్చండి** — క్రింద ఒకదాన్ని ఎంచుకోండి:",
+        "🌐 **सहायता और भाषा**\n\n**कस्टमर केयर**\n📞 {tel}\n\n**भाषा बदलें** — नीचे चुनें:",
+    )[i].format(tel=HELPLINE)
     buttons = [{"name": name, "value": value} for value, code, name in LANG_BUTTONS]
     buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
     return {"text": text, "buttons": buttons}
@@ -499,20 +495,23 @@ def group_disciplines_menu(group, i):
     return {"text": f"🏅 **{titles[i]}**\n\n{L['pick_disc'][i]}", "buttons": buttons}
 
 
-# Venues follow the KIYG 2026 poster: Hyderabad, Rangareddy, Medchal-Malkajgiri, Other Host Districts.
-# A group with one venue opens that venue directly. (key, names en/te/hi, venue numbers)
+# Venues: the 5 host cities listed on kiyg.telangana.gov.in. Hyderabad covers every venue in
+# Hyderabad, Rangareddy and Medchal-Malkajgiri (WhatsApp shows it in pages with "More").
+# A city with one venue opens that venue directly. (key, names en/te/hi, venue numbers)
 CITIES = (
-    ("hyd",   DISTRICTS["hyd"], (1, 2, 3, 4, 5, 6)),
-    ("rr",    DISTRICTS["rr"],  (7, 8, 9, 10, 11, 12, 13, 14)),
-    ("mm",    DISTRICTS["mm"],  (15,)),
-    ("other", ("Other Host Districts", "ఇతర ఆతిథ్య జిల్లాలు", "अन्य मेज़बान जिले"), (16, 18, 19, 20)),
+    ("hyd",  DISTRICTS["hyd"],  tuple(n for n, d, venue, sp, km in VENUES if d in MAIN_DISTRICTS and sp)),
+    ("kmm",  DISTRICTS["kmm"],  (18,)),
+    ("hnk",  DISTRICTS["hnk"],  (16,)),
+    ("nzb",  DISTRICTS["nzb"],  (20,)),
+    ("mbnr", DISTRICTS["mbnr"], (19,)),
 )
+HOST_CITIES = ("Hyderabad", "Khammam", "Hanumakonda", "Nizamabad", "Mahabubnagar")
 # Demonstration sports shown on the poster (not part of the 27 medal disciplines)
 DEMO_SPORTS = {
     5:  ("Sailing (Demo)", "సెయిలింగ్ (డెమో)", "सेलिंग (डेमो)"),
     15: ("Karra Samu (Demo)", "కర్ర సాము (డెమో)", "कर्रा सामु (डेमो)"),
 }
-_PICK_CITY = ("Select a region:", "ఒక ప్రాంతాన్ని ఎంచుకోండి:", "एक क्षेत्र चुनें:")
+_PICK_CITY = ("Select a city:", "ఒక నగరాన్ని ఎంచుకోండి:", "एक शहर चुनें:")
 _N_VENUES = ("{n} venues", "{n} వేదికలు", "{n} स्थान")
 _KM = ("{km} km from Hyderabad", "హైదరాబాద్ నుండి {km} కి.మీ", "हैदराबाद से {km} किमी")
 

@@ -214,11 +214,11 @@ _add("parents", [("parent", "తల్లిదండ్రు", "माता-�
      "अभिभावक खिलाड़ियों से जुड़ी जानकारी **संबंधित टीम प्रबंधन और अधिकृत आयोजन सूचना डेस्क** से प्राप्त कर सकते हैं।")
 _add("contact", [("contact", "assistance", "helpdesk", "help desk", "who should", "reach out", "సంప్రదించ", "హెల్ప్‌డెస్క్", "संपर्क", "हेल्पडेस्क")],
      "Athletes should contact their **team managers, sport officials or the authorised event helpdesk** for "
-     "event-related assistance.\n\n📞 SATG helpline: +91 72868 51734",
+     "event-related assistance.\n\n📞 KIYG customer care: +91 80310 88800",
      "ఈవెంట్ సంబంధిత సహాయం కోసం క్రీడాకారులు తమ **టీమ్ మేనేజర్లు, క్రీడా అధికారులు లేదా అధీకృత ఈవెంట్ హెల్ప్‌డెస్క్‌ను** "
-     "సంప్రదించాలి.\n\n📞 SATG హెల్ప్‌లైన్: +91 72868 51734",
+     "సంప్రదించాలి.\n\n📞 KIYG కస్టమర్ కేర్: +91 80310 88800",
      "आयोजन संबंधी सहायता के लिए खिलाड़ी अपने **टीम मैनेजर, खेल अधिकारियों या अधिकृत आयोजन हेल्पडेस्क** से संपर्क "
-     "करें।\n\n📞 SATG हेल्पलाइन: +91 72868 51734")
+     "करें।\n\n📞 KIYG कस्टमर केयर: +91 80310 88800")
 
 # --- Sports and competitions
 _add("softball_debut", [("softball", "సాఫ్ట్‌బాల్", "सॉफ्टबॉल"),
@@ -354,12 +354,12 @@ _add("venues_mm", [VENUE_WORD, HOW_MANY, ("medchal", "malkajgiri", "hakimpet", "
      "🏟️ మేడ్చల్-మల్కాజ్‌గిరిలో **1 వేదిక**: TGSS, హకీంపేట్ (వెయిట్‌లిఫ్టింగ్, ఫెన్సింగ్, మల్లఖంబ్, కర్ర సాము).",
      "🏟️ मेडचल-मलकाजगिरी में **1 स्थल** है: TGSS, हकीमपेट (भारोत्तोलन, फेंसिंग, मल्लखंब और कर्रा सामु)।")
 _add("other_districts", [("other district", "other host", "other place", "outside hyderabad", "ఇతర జిల్లా", "అన్య జిల్లా", "अन्य जिल", "दूसरे जिल")],
-     "📍 Besides Hyderabad, Rangareddy and Medchal-Malkajgiri, competitions are hosted in **Hanumakonda** (Athletics), "
-     "**Khammam** (Archery), **Mahabubnagar** (Kabaddi) and **Nizamabad** (Table Tennis).",
-     "📍 హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి కాకుండా **హనుమకొండ** (అథ్లెటిక్స్), "
-     "**ఖమ్మం** (ఆర్చరీ), **మహబూబ్‌నగర్** (కబడ్డీ), **నిజామాబాద్** (టేబుల్ టెన్నిస్) జిల్లాల్లో పోటీలు జరుగుతాయి.",
-     "📍 हैदराबाद, रंगारेड्डी और मेडचल-मलकाजगिरी के अलावा **हनमकोंडा** (एथलेटिक्स), "
-     "**खम्मम** (तीरंदाजी), **महबूबनगर** (कबड्डी) और **निज़ामाबाद** (टेबल टेनिस) में प्रतियोगिताएँ होंगी।")
+     "📍 Besides Hyderabad, competitions are hosted in **Hanumakonda** (Athletics), **Khammam** (Archery), "
+     "**Mahabubnagar** (Kabaddi) and **Nizamabad** (Table Tennis).",
+     "📍 హైదరాబాద్ కాకుండా **హనుమకొండ** (అథ్లెటిక్స్), **ఖమ్మం** (ఆర్చరీ), **మహబూబ్‌నగర్** (కబడ్డీ), "
+     "**నిజామాబాద్** (టేబుల్ టెన్నిస్)లో పోటీలు జరుగుతాయి.",
+     "📍 हैदराबाद के अलावा **हनमकोंडा** (एथलेटिक्स), **खम्मम** (तीरंदाजी), **महबूबनगर** (कबड्डी) "
+     "और **निज़ामाबाद** (टेबल टेनिस) में प्रतियोगिताएँ होंगी।")
 _add("sports_list", [("which sports", "what sports", "which games", "what games", "list of sports", "sports list",
                       "sports included", "sports are included", "all sports", "ఏ క్రీడలు", "ఏయే క్రీడలు", "క్రీడల జాబితా",
                       "कौन से खेल", "कौन-कौन से खेल", "खेलों की सूची")],
@@ -377,29 +377,23 @@ _add("sports_list", [("which sports", "what sports", "which games", "what games"
      "27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल (सेलिंग, कर्रा सामु)। स्थान और तारीखों के लिए *खेल विधाएं* दबाएँ।",
      more="ki_2")
 _add("venue_count", [VENUE_WORD, HOW_MANY],
-     "🏟️ There are **19 competition venues** across 7 districts:\n"
-     "• Hyderabad – 6 · Rangareddy – 8 · Medchal-Malkajgiri – 1\n"
-     "• Hanumakonda, Khammam, Mahabubnagar, Nizamabad – 1 each",
-     "🏟️ 7 జిల్లాల్లో **19 పోటీ వేదికలు** ఉన్నాయి:\n"
-     "• హైదరాబాద్ – 6 · రంగారెడ్డి – 8 · మేడ్చల్-మల్కాజ్‌గిరి – 1\n"
-     "• హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్ – ఒక్కొక్కటి 1",
-     "🏟️ 7 जिलों में **19 प्रतियोगिता स्थल** हैं:\n"
-     "• हैदराबाद – 6 · रंगारेड्डी – 8 · मेडचल-मलकाजगिरी – 1\n"
-     "• हनमकोंडा, खम्मम, महबूबनगर, निज़ामाबाद – 1-1")
+     "🏟️ There are **19 competition venues** in 5 host cities:\n"
+     "• Hyderabad – 15 (including Gachibowli, Rangareddy and Hakimpet)\n"
+     "• Khammam, Hanumakonda, Nizamabad, Mahabubnagar – 1 each",
+     "🏟️ 5 ఆతిథ్య నగరాల్లో **19 పోటీ వేదికలు** ఉన్నాయి:\n"
+     "• హైదరాబాద్ – 15 (గచ్చిబౌలి, రంగారెడ్డి, హకీంపేట్ సహా)\n"
+     "• ఖమ్మం, హనుమకొండ, నిజామాబాద్, మహబూబ్‌నగర్ – ఒక్కొక్కటి 1",
+     "🏟️ 5 मेज़बान शहरों में **19 प्रतियोगिता स्थल** हैं:\n"
+     "• हैदराबाद – 15 (गाचीबोवली, रंगारेड्डी और हकीमपेट सहित)\n"
+     "• खम्मम, हनमकोंडा, निज़ामाबाद, महबूबनगर – 1-1")
 _add("district", [("district", "జిల్లా", "జిల్లాల", "जिला", "जिले", "ज़िला", "ज़िले")],
-     "📍 **7 host districts:** Hyderabad, Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, "
-     "Mahabubnagar and Nizamabad.\nCompetitions are not only in Hyderabad – they are spread across these districts.",
-     "📍 **7 ఆతిథ్య జిల్లాలు:** హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, ఖమ్మం, "
-     "మహబూబ్‌నగర్, నిజామాబాద్.\nపోటీలు హైదరాబాద్‌లో మాత్రమే కాదు – ఈ జిల్లాలన్నింటిలో జరుగుతాయి.",
-     "📍 **7 मेज़बान जिले:** हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, हनमकोंडा, खम्मम, "
-     "महबूबनगर और निज़ामाबाद।\nप्रतियोगिताएँ केवल हैदराबाद में नहीं, इन सभी जिलों में होंगी।")
+     "📍 **5 host cities:** Hyderabad, Khammam, Hanumakonda, Nizamabad and Mahabubnagar.\nCompetitions are not only in Hyderabad – they are spread across these cities.",
+     "📍 **5 ఆతిథ్య నగరాలు:** హైదరాబాద్, ఖమ్మం, హనుమకొండ, నిజామాబాద్, మహబూబ్‌నగర్.\nపోటీలు హైదరాబాద్‌లో మాత్రమే కాదు – ఈ నగరాలన్నింటిలో జరుగుతాయి.",
+     "📍 **5 मेज़बान शहर:** हैदराबाद, खम्मम, हनमकोंडा, निज़ामाबाद और महबूबनगर।\nप्रतियोगिताएँ केवल हैदराबाद में नहीं, इन सभी शहरों में होंगी।")
 _add("only_hyd", [("only in hyderabad", "only hyderabad", "హైదరాబాద్‌లో మాత్రమే", "केवल हैदराबाद", "सिर्फ हैदराबाद")],
-     "No. Competitions are held across **7 host districts** in Telangana: Hyderabad, Rangareddy, Medchal-Malkajgiri, "
-     "Hanumakonda, Khammam, Mahabubnagar and Nizamabad.",
-     "కాదు. పోటీలు తెలంగాణలోని **7 ఆతిథ్య జిల్లాల్లో** జరుగుతాయి: హైదరాబాద్, రంగారెడ్డి, మేడ్చల్-మల్కాజ్‌గిరి, "
-     "హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
-     "नहीं। प्रतियोगिताएँ तेलंगाना के **7 मेज़बान जिलों** में होंगी: हैदराबाद, रंगारेड्डी, मेडचल-मलकाजगिरी, "
-     "हनमकोंडा, खम्मम, महबूबनगर और निज़ामाबाद।")
+     "No. Competitions are held in **5 host cities** in Telangana: Hyderabad, Khammam, Hanumakonda, Nizamabad and Mahabubnagar.",
+     "కాదు. పోటీలు తెలంగాణలోని **5 ఆతిథ్య నగరాల్లో** జరుగుతాయి: హైదరాబాద్, ఖమ్మం, హనుమకొండ, నిజామాబాద్, మహబూబ్‌నగర్.",
+     "नहीं। प्रतियोगिताएँ तेलंगाना के **5 मेज़बान शहरों** में होंगी: हैदराबाद, खम्मम, हनमकोंडा, निज़ामाबाद और महबूबनगर।")
 _add("athletes", [("athlete", "player", "participant", "క్రీడాకారు", "అథ్లెట్", "ఆటగాళ్ల", "खिलाड़ी", "एथलीट", "प्रतिभागी"), HOW_MANY],
      "🏃 More than **7,000 young athletes** are expected to participate.",
      "🏃 **7,000 మందికి పైగా యువ క్రీడాకారులు** పాల్గొంటారని అంచనా.",
@@ -450,12 +444,9 @@ _add("organiser", [("organis", "organiz", "host", "conduct", "coordinat", "respo
      "🏛️ KIYG 2026 की मेज़बानी **तेलंगाना सरकार** कर रही है और **स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना (SATG)** आयोजन का "
      "समन्वय कर रहा है।")
 _add("where", [WHERE, KHELO + ("event", "held", "ఈవెంట్", "జరుగు", "आयोजन", "होगा", "होंगे")],
-     "📍 KIYG 2026 will be held in **Telangana**, across **19 competition venues in 7 districts**: Hyderabad, "
-     "Rangareddy, Medchal-Malkajgiri, Hanumakonda, Khammam, Mahabubnagar and Nizamabad.",
-     "📍 KIYG 2026 **తెలంగాణలో**, **7 జిల్లాల్లోని 19 పోటీ వేదికల్లో** జరుగుతుంది: హైదరాబాద్, రంగారెడ్డి, "
-     "మేడ్చల్-మల్కాజ్‌గిరి, హనుమకొండ, ఖమ్మం, మహబూబ్‌నగర్, నిజామాబాద్.",
-     "📍 KIYG 2026 **तेलंगाना** में **7 जिलों के 19 प्रतियोगिता स्थलों** पर होगा: हैदराबाद, रंगारेड्डी, "
-     "मेडचल-मलकाजगिरी, हनमकोंडा, खम्मम, महबूबनगर और निज़ामाबाद।")
+     "📍 KIYG 2026 will be held in **Telangana**, across **19 competition venues in 5 host cities**: Hyderabad, Khammam, Hanumakonda, Nizamabad and Mahabubnagar.",
+     "📍 KIYG 2026 **తెలంగాణలో**, **5 ఆతిథ్య నగరాల్లోని 19 పోటీ వేదికల్లో** జరుగుతుంది: హైదరాబాద్, ఖమ్మం, హనుమకొండ, నిజామాబాద్, మహబూబ్‌నగర్.",
+     "📍 KIYG 2026 **तेलंगाना** में **5 मेज़बान शहरों के 19 प्रतियोगिता स्थलों** पर होगा: हैदराबाद, खम्मम, हनमकोंडा, निज़ामाबाद और महबूबनगर।")
 _add("satg", [SATG],
      "SATG is the **Sports Authority of Telangana Government**. For KIYG 2026 it coordinates sports arrangements, "
      "infrastructure, athlete preparation, venue readiness and event activities in Telangana.\n"
@@ -471,15 +462,15 @@ _add("about", [("what is", "what's", "whats", "about", "tell me", "explain", "in
      "🏅 **Khelo India Youth Games 2026** is the **8th edition** of the Khelo India Youth Games, hosted by the "
      "**Government of Telangana** and coordinated by the **Sports Authority of Telangana (SATG)**.\n\n"
      "📅 11–22 December 2026\n🏃 7,000+ young athletes\n🏅 27 competitive sports + 2 demonstration sports\n"
-     "🏟️ 19 venues across 7 districts\n🦚 Mascot: Neelamani",
+     "🏟️ 19 venues in 5 host cities\n🦚 Mascot: Neelamani",
      "🏅 **ఖేలో ఇండియా యూత్ గేమ్స్ 2026** ఖేలో ఇండియా యూత్ గేమ్స్ **8వ ఎడిషన్**; **తెలంగాణ ప్రభుత్వం** ఆతిథ్యం ఇస్తోంది, "
      "**స్పోర్ట్స్ అథారిటీ ఆఫ్ తెలంగాణ (SATG)** సమన్వయం చేస్తోంది.\n\n"
      "📅 11–22 డిసెంబర్ 2026\n🏃 7,000+ యువ క్రీడాకారులు\n🏅 27 పోటీ క్రీడలు + 2 ప్రదర్శన క్రీడలు\n"
-     "🏟️ 7 జిల్లాల్లో 19 వేదికలు\n🦚 మస్కట్: నీలమణి",
+     "🏟️ 5 నగరాల్లో 19 వేదికలు\n🦚 మస్కట్: నీలమణి",
      "🏅 **खेलो इंडिया यूथ गेम्स 2026** खेलो इंडिया यूथ गेम्स का **8वां संस्करण** है, जिसकी मेज़बानी **तेलंगाना सरकार** "
      "कर रही है और समन्वय **स्पोर्ट्स अथॉरिटी ऑफ तेलंगाना (SATG)** कर रहा है।\n\n"
      "📅 11–22 दिसंबर 2026\n🏃 7,000+ युवा खिलाड़ी\n🏅 27 प्रतिस्पर्धी खेल + 2 प्रदर्शन खेल\n"
-     "🏟️ 7 जिलों में 19 स्थल\n🦚 शुभंकर: नीलमणि", generic=True)
+     "🏟️ 5 शहरों में 19 स्थल\n🦚 शुभंकर: नीलमणि", generic=True)
 
 
 # Counting questions ("how many ...") are checked first, so words like "participate" or
