@@ -29,9 +29,6 @@ T = {
     "back_days": ("⬅️ Back to days", "⬅️ రోజులకు వెనక్కి", "⬅️ दिनों पर वापस"),
     "back_sports": ("⬅️ Back to sports", "⬅️ క్రీడలకు వెనక్కి", "⬅️ खेलों पर वापस"),
     "sports_n": ("{n} sports", "{n} క్రీడలు", "{n} खेल"),
-    "medals": ("🏅 Medal Tally", "🏅 పతకాల పట్టిక", "🏅 पदक तालिका"),
-    "medals_desc": ("State-wise medals & Telangana medal winners", "రాష్ట్రాల వారీ పతకాలు & తెలంగాణ విజేతలు",
-                    "राज्यवार पदक और तेलंगाना के विजेता"),
 }
 _MON = ("Dec", "డిసెం", "दिसं")
 
@@ -125,8 +122,6 @@ def fixtures_menu(i):
     buttons = [{"name": _day_label(d, i), "value": f"ki_fx_d_{d}",
                 "description": (T["sports_n"][i].format(n=len(FIXTURES[d])) if d in FIXTURES else T["soon"][i][2:])[:72]}
                for d in range(FIRST_DAY, LAST_DAY + 1)]
-    # Fixtures -> Medal Tally (bots/ki_medals.py)
-    buttons.insert(0, {"name": T["medals"][i], "value": "ki_mt", "description": T["medals_desc"][i][:72]})
     buttons.append({"name": L["back"][i], "value": "bot_kheloindia"})
     return {"text": f"🗓️ **{T['title'][i]}** – {L['head'][i]}\n\n{T['pick_day'][i]}", "buttons": buttons}
 

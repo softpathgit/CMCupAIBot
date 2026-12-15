@@ -60,7 +60,7 @@ from bots.ki_data import KI_FX_NAV, KI_FX_PARENTS
 KI_NAV.update(KI_FX_NAV)
 KI_PARENT_MAP.update(KI_FX_PARENTS)
 
-# Fixtures -> Medal Tally -> states / Telangana (bots/ki_medals.py)
+# Main menu -> Medal Tally -> states / Telangana (bots/ki_medals.py)
 from bots.ki_data import KI_MT_NAV, KI_MT_PARENTS
 KI_NAV.update(KI_MT_NAV)
 KI_PARENT_MAP.update(KI_MT_PARENTS)

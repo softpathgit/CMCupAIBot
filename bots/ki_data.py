@@ -295,8 +295,9 @@ MAIN_MENU_ITEMS = (
     ("ki_2", ("2. Disciplines", "2. క్రీడా విభాగాలు", "2. खेल विधाएं")),
     ("ki_3", ("3. Schedule", "3. షెడ్యూల్", "3. कार्यक्रम")),
     ("ki_fx", ("4. Fixtures", "4. ఫిక్స్చర్స్", "4. फिक्स्चर")),
-    ("ki_help", ("5. Help & Language", "5. సహాయం & భాష", "5. सहायता और भाषा")),
-    ("ki_4", ("6. Switch Bot", "6. బాట్ మార్చండి", "6. बॉट बदलें")),
+    ("ki_mt", ("5. Medal Tally", "5. పతకాల పట్టిక", "5. पदक तालिका")),
+    ("ki_help", ("6. Help & Language", "6. సహాయం & భాష", "6. सहायता और भाषा")),
+    ("ki_4", ("7. Switch Bot", "7. బాట్ మార్చండి", "7. बॉट बदलें")),
 )
 
 # Single-bot mode (bots/registry.py SINGLE_BOT_ID): hide "Switch Bot" since there is nothing to switch to.
@@ -999,7 +1000,7 @@ from bots.ki_fixtures import fixtures_nav_and_translations as _fx
 KI_FX_NAV, KI_FX_PARENTS, _fx_tr = _fx(LANGS)
 KI_TRANSLATIONS.update(_fx_tr)
 
-# Fixtures -> Medal Tally (bots/ki_medals.py, data/medals/*.csv; reloaded when the CSVs change)
+# Main menu -> Medal Tally (bots/ki_medals.py, data/medals/*.csv; reloaded when the CSVs change)
 from bots.ki_medals import medals_nav_and_translations as _mt
 KI_MT_NAV, KI_MT_PARENTS, _mt_tr = _mt(LANGS)
 KI_TRANSLATIONS.update(_mt_tr)

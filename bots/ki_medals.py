@@ -1,4 +1,4 @@
-"""Khelo India Youth Games 2026: Fixtures -> Medal Tally.
+"""Khelo India Youth Games 2026: main menu -> 5. Medal Tally.
 
 Daily update (no code change, no restart): drop the two CSV exports from the KIYG portal into
 data/medals/ (KI_MEDALS_DIR). File names do not matter; each file is recognised by its header:
@@ -58,7 +58,7 @@ T = {
     "legend": ("🥇 Gold · 🥈 Silver · 🥉 Bronze", "🥇 స్వర్ణం · 🥈 రజతం · 🥉 కాంస్యం", "🥇 स्वर्ण · 🥈 रजत · 🥉 कांस्य"),
     "back_mt": ("⬅️ Back to Medal Tally", "⬅️ పతకాల పట్టికకు", "⬅️ पदक तालिका पर वापस"),
     "back_sports": ("⬅️ Back to sports", "⬅️ క్రీడలకు వెనక్కి", "⬅️ खेलों पर वापस"),
-    "back_fx": ("⬅️ Back to Fixtures", "⬅️ ఫిక్స్చర్స్‌కు వెనక్కి", "⬅️ फिक्स्चर पर वापस"),
+    "back_main": ("⬅️ Back", "⬅️ వెనక్కి", "⬅️ वापस"),
     "home": ("🏠 Main Menu", "🏠 ప్రధాన మెనూ", "🏠 मुख्य मेनू"),
     "not_found": ("{s} has not won a medal yet.", "{s} ఇంకా పతకం గెలవలేదు.", "{s} ने अभी तक कोई पदक नहीं जीता है।"),
     "medals_n": ("{n} medals", "{n} పతకాలు", "{n} पदक"),
@@ -287,7 +287,7 @@ def medal_menu(i):
     states = d["states"]
     if not states and not d["tg"]:
         return {"text": f"🏅 **{T['title'][i]}**\n\n{T['soon'][i]}",
-                "buttons": [{"name": T["back_fx"][i], "value": "ki_fx"}]}
+                "buttons": [{"name": T["back_main"][i], "value": "bot_kheloindia"}]}
     lines = [f"🏅 **{T['title'][i]}** – {_ki().L['head'][i]}"]
     tg = next((r for r in states if r["state"].lower() == HOME_STATE.lower()), None)
     if tg:
@@ -307,7 +307,7 @@ def medal_menu(i):
     buttons.append({"name": T["tg"][i], "value": "ki_mt_tg", "description": T["tg_desc"][i]})
     if d["tg"]:
         buttons.append({"name": T["tg_sport"][i], "value": "ki_mt_tgs", "description": T["tg_sport_desc"][i]})
-    buttons.append({"name": T["back_fx"][i], "value": "ki_fx"})
+    buttons.append({"name": T["back_main"][i], "value": "bot_kheloindia"})
     return {"text": "\n".join(lines), "buttons": buttons}
 
 
@@ -454,7 +454,7 @@ def medals_nav_and_translations(langs):
            "ki_mt_top": {"type": "menu", "target": "MENU_KI_MT_TOP"},
            "ki_mt_tg": {"type": "menu", "target": "MENU_KI_MT_TG"},
            "ki_mt_tgs": {"type": "menu", "target": "MENU_KI_MT_TGS"}}
-    parents = {MENU_KI_MEDALS: "MENU_KI_FIXTURES", "MENU_KI_MT_TOP": MENU_KI_MEDALS,
+    parents = {MENU_KI_MEDALS: "MENU_KI_MAIN", "MENU_KI_MT_TOP": MENU_KI_MEDALS,
                "MENU_KI_MT_TG": MENU_KI_MEDALS, "MENU_KI_MT_TGS": MENU_KI_MEDALS}
     for n in range(2, MAX_PAGES + 1):
         nav[f"ki_mt_p_{n}"] = {"type": "menu", "target": f"MENU_KI_MT_P_{n}"}
