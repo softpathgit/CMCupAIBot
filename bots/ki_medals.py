@@ -292,8 +292,6 @@ def medal_menu(i):
     tg = next((r for r in states if r["state"].lower() == HOME_STATE.lower()), None)
     if tg:
         lines.append(f"\n🐯 {state_name(HOME_STATE, i)}: {T['rank'][i].format(r=tg['rank'])} · {_medals(tg['g'], tg['s'], tg['b'], tg['t'])}")
-    if d["updated"]:
-        lines.append(_fmt_updated(d["updated"], i))
     lines.append(f"\n{T['pick'][i]}")
     buttons = []
     if states:
@@ -328,8 +326,6 @@ def states_page(n, i):
     tg = next((r for r in states if r["state"].lower() == HOME_STATE.lower()), None)
     if tg and not (a <= states.index(tg) < b):   # always show where Telangana stands
         lines += ["", f"🐯 {state_name(HOME_STATE, i)}: {T['rank'][i].format(r=tg['rank'])} · {_medals(tg['g'], tg['s'], tg['b'], tg['t'])}"]
-    if d["updated"]:
-        lines += ["", _fmt_updated(d["updated"], i)]
     buttons = []
     if n < len(pages):
         na, nb = pages[n]
@@ -357,9 +353,6 @@ def telangana_summary(i):
     s = sum(sp["s"] for sp in d["tg"].values())
     b = sum(sp["b"] for sp in d["tg"].values())
     lines += ["", f"**{T['total'][i]}**: {_medals(g, s, b, g + s + b)}"]
-    stamp = d["updated"] or d["tg_updated"]
-    if stamp:
-        lines += ["", _fmt_updated(stamp, i)]
     return {"text": "\n".join(lines), "buttons": [{"name": T["tg_sport"][i], "value": "ki_mt_tgs"}, back]}
 
 
@@ -412,8 +405,6 @@ def state_text(state, i):
     lines = [f"🏅 **{state_name(row['state'], i)}** – {T['title'][i]}", "",
              f"🏆 {T['rank_of'][i].format(r=row['rank'], n=len(d['states']))}",
              f"🥇 {row['g']} · 🥈 {row['s']} · 🥉 {row['b']}", f"**{T['total'][i]}**: {row['t']}"]
-    if d["updated"]:
-        lines += ["", _fmt_updated(d["updated"], i)]
     return {"text": "\n".join(lines), "buttons": [back]}
 
 
