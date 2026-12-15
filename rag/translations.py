@@ -1573,6 +1573,13 @@ def get_translation(menu_key, lang_code, default_text=None):
     Safely retrieve structured translation.
     Returns: {"text": str, "buttons": list}
     """
+    # Medal Tally pages are rebuilt when the CSVs in data/medals change (no restart needed)
+    if str(menu_key).startswith("MENU_KI_MT"):
+        try:
+            from bots.ki_medals import refresh as _mt_refresh
+            _mt_refresh(MENU_TRANSLATIONS)
+        except Exception as e:
+            print(f"Medal tally refresh failed: {e}")
     # 1. Try exact match
     if (menu_key, lang_code) in MENU_TRANSLATIONS:
         return MENU_TRANSLATIONS[(menu_key, lang_code)]

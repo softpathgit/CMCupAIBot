@@ -688,6 +688,12 @@ def _ki_route_query(raw_query, session_id):
         return None
     if _KI_CONTACT.search(q):
         return {"__route__": "ki_help"}
+    from bots.ki_medals import is_medal_query, medal_search
+    if is_medal_query(q):                                  # "medal tally", "Kerala medals", "Telangana swimming medals"
+        ans = medal_search(q, _ki_lang(session_id, q))
+        if ans:
+            return create_api_response(ans, "khelo_india", session_id)
+        return {"__route__": "ki_mt"}
     if is_fixture_query(q):
         ans = fixtures_search(q, _ki_lang(session_id, q))
         if ans:

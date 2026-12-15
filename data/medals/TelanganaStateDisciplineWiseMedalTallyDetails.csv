@@ -1,0 +1,28 @@
+sport_name,sport_gold,sport_silver,sport_bronze,sport_total,event_name,gender,event_type,medal_name,medal_type,medal_date,kitd_unique_id,athlete_name,photo
+Swimming,2,1,0,3,200 m Back Stroke,Women,individual,Silver medal,silver,15-12-2026,SWAA053F09,Sri Nithya Sagi,https://nsrs.kheloindia.gov.in/Data/Profile/Players/39881680-1d7b-40c0-9da1-01fa51c0e7ee.jpg
+Swimming,2,1,0,3,100 m Butterfly,Men,individual,Gold medal,gold,14-12-2026,SWAA205M09,Baggu Goutham Shashi Vardhan Naidu,https://nsrs.kheloindia.gov.in/Data/Profile/Players/d7246ff3-0601-45f0-a087-bc4a2a04e707.jpg
+Swimming,2,1,0,3,50 m Butterfly,Men,individual,Gold medal,gold,12-12-2026,SWAA205M09,Baggu Goutham Shashi Vardhan Naidu,https://nsrs.kheloindia.gov.in/Data/Profile/Players/d7246ff3-0601-45f0-a087-bc4a2a04e707.jpg
+Cycling,1,0,0,1,Keirin Race,Men,individual,Gold medal,gold,13-12-2026,CYAA178M10,Jatprolu Jashwanth Reddy,https://nsrs.kheloindia.gov.in/Data/Profile/Players/21d0698a-778a-43fa-8643-d17c202bf518.jpg
+Badminton,0,1,2,3,Girls Singles,Women,individual,Silver medal,silver,15-12-2026,BAAA414F11,Avni Vikram Govind,https://nsrs.kheloindia.gov.in/Data/Profile/Players/fccfe243-3318-4bb5-a939-976e58418da3.jpg
+Badminton,0,1,2,3,Boys Doubles,Men,team,Bronze medal,bronze,15-12-2026,BAAA635M10,B Akshath Reddy,https://nsrs.kheloindia.gov.in/Data/Profile/Players/a5f9d7af-4adc-4c71-9368-de8d676d8c14.jpg
+Badminton,0,1,2,3,Boys Doubles,Men,team,Bronze medal,bronze,15-12-2026,BAAA455M10,Tanmainihal uttam,https://nsrs.kheloindia.gov.in/Data/Profile/Players/e1b20186-e5bf-4aed-ac8f-c3021b30ce1d.jpg
+Badminton,0,1,2,3,Girls Singles,Women,individual,Bronze medal,bronze,15-12-2026,BAAA186F12,Chadaram Hamsini,https://nsrs.kheloindia.gov.in/Data/Profile/Players/439d0d1b-4202-491e-a2e8-c28a1e912b66.jpg
+Fencing,0,1,2,3,Team Epee,Women,team,Silver medal,silver,15-12-2026,FEAA148F10,Adeeba Hoorain,https://nsrs.kheloindia.gov.in/Data/Profile/Players/5e2715b9-b01c-4622-ae89-1d788e4497c2.jpg
+Fencing,0,1,2,3,Team Epee,Women,team,Silver medal,silver,15-12-2026,FEAA247F12,Gundu Gangotri,https://nsrs.kheloindia.gov.in/Data/Profile/Players/48feb054-69e4-4893-ae8c-bfd54e5fc1af.jpg
+Fencing,0,1,2,3,Team Epee,Women,team,Silver medal,silver,15-12-2026,FEAA169F12,Kosgi Akshara Sri,https://nsrs.kheloindia.gov.in/Data/Profile/Players/d079765d-6dd8-4405-8d73-0854e4d982bd.jpeg
+Fencing,0,1,2,3,Team Epee,Women,team,Silver medal,silver,15-12-2026,FEAA179F09,Thallapelli Thriveni,https://nsrs.kheloindia.gov.in/Data/Profile/Players/140bdc21-9781-488b-9f2c-7a6e8618156d.jpeg
+Fencing,0,1,2,3,Individual Epee,Men,individual,Bronze medal,bronze,13-12-2026,FEAA274M09,Kurlapu Naga Sai Krishna,https://nsrs.kheloindia.gov.in/Data/Profile/Players/9d3a8772-1f2f-42f2-9d40-d8886f71a113.jpg
+Fencing,0,1,2,3,Individual Epee,Women,individual,Bronze medal,bronze,11-12-2026,FEAA148F10,Adeeba Hoorain,https://nsrs.kheloindia.gov.in/Data/Profile/Players/5e2715b9-b01c-4622-ae89-1d788e4497c2.jpg
+Thang-TA,0,1,2,3,Phunaba Ama -56 Kg,Women,individual,Silver medal,silver,15-12-2026,THAA125F11,Janagama Srija,https://nsrs.kheloindia.gov.in/Data/Profile/Players/54954a5c-80f4-43aa-9e34-dc2b5b42d27c.jpg
+Thang-TA,0,1,2,3,Phunaba Ama - 52 Kg,Women,individual,Bronze medal,bronze,15-12-2026,THAA123F11,Katta Nandini,https://nsrs.kheloindia.gov.in/Data/Profile/Players/f7e55403-0341-427b-8537-da629b11f104.jpg
+Thang-TA,0,1,2,3,Phunaba Anishuba -56 Kg,Women,individual,Bronze medal,bronze,15-12-2026,THAA119F11,Pamena Vignaswitha Reddy,https://nsrs.kheloindia.gov.in/Data/Profile/Players/4d671948-022e-4558-b250-075c9d4c5820.jpeg
+Rowing,0,0,4,4,Coxless Four,Women,team,Bronze medal,bronze,15-12-2026,ROAA035F13,Mamidi Nithya,https://nsrs.kheloindia.gov.in/Data/Profile/Players/f79b4aa3-dbc1-41d9-9602-71ab2bcc5e43.jpg
+Rowing,0,0,4,4,Coxless Four,Women,team,Bronze medal,bronze,15-12-2026,ROAA040F13,Merugu Uma Maheswari,https://nsrs.kheloindia.gov.in/Data/Profile/Players/5e1e01ca-6d4c-4cbf-8707-ee8e5661527a.jpg
+Rowing,0,0,4,4,Coxless Four,Women,team,Bronze medal,bronze,15-12-2026,ROAA022F11,revelly vidya sai,https://nsrs.kheloindia.gov.in/Data/Profile/Players/48ea27a8-a309-448f-b76e-2a993a1be6dc.jpeg
+Rowing,0,0,4,4,Coxless Four,Women,team,Bronze medal,bronze,15-12-2026,ROAA033F10,vidya sri,https://nsrs.kheloindia.gov.in/Data/Profile/Players/39a5dd5a-7cc7-47a8-9788-2e2345bf0dbd.jpeg
+Rowing,0,0,4,4,Coxless Pair,Men,team,Bronze medal,bronze,15-12-2026,ROAA003M09,Kamuni Jashwanth Jashwanth,https://nsrs.kheloindia.gov.in/Data/Profile/Players/300a773a-ed58-4c3e-8391-230bfd4ebf9a.jpg
+Rowing,0,0,4,4,Coxless Pair,Men,team,Bronze medal,bronze,15-12-2026,ROAA109M10,Kashaboina Abhijith,https://nsrs.kheloindia.gov.in/Data/Profile/Players/92fc1c71-1bee-4bbf-90a7-3a6586b1f1b1.jpg
+Rowing,0,0,4,4,Coxless Pair,Women,team,Bronze medal,bronze,15-12-2026,ROAA005F13,Kavali lavanya,https://nsrs.kheloindia.gov.in/Data/Profile/Players/1210e293-4286-457b-a8b3-5cddfa307ec5.jpg
+Rowing,0,0,4,4,Coxless Pair,Women,team,Bronze medal,bronze,15-12-2026,ROAA001F14,Sashar paili devendramma,https://nsrs.kheloindia.gov.in/Data/Profile/Players/70865b80-5593-43c0-9940-cad1f312c701.jpeg
+Rowing,0,0,4,4,Double Scull,Men,team,Bronze medal,bronze,15-12-2026,ROAA124M10,Banavath Jeswanth,https://nsrs.kheloindia.gov.in/Data/Profile/Players/846ecbe0-f939-4c0e-86ee-b94542d5c1bf.jpg
+Rowing,0,0,4,4,Double Scull,Men,team,Bronze medal,bronze,15-12-2026,ROAA002M09,Nachagoni Ashwathama Goud,https://nsrs.kheloindia.gov.in/Data/Profile/Players/073be002-35a3-4b9f-a552-f92a0c991b69.jpg

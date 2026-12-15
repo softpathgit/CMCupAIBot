@@ -999,6 +999,11 @@ from bots.ki_fixtures import fixtures_nav_and_translations as _fx
 KI_FX_NAV, KI_FX_PARENTS, _fx_tr = _fx(LANGS)
 KI_TRANSLATIONS.update(_fx_tr)
 
+# Fixtures -> Medal Tally (bots/ki_medals.py, data/medals/*.csv; reloaded when the CSVs change)
+from bots.ki_medals import medals_nav_and_translations as _mt
+KI_MT_NAV, KI_MT_PARENTS, _mt_tr = _mt(LANGS)
+KI_TRANSLATIONS.update(_mt_tr)
+
 
 if __name__ == "__main__":
     # Check + preview: python3 -m bots.ki_data
