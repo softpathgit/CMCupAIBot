@@ -4,6 +4,7 @@ Fixtures come from the Excel files in data/fixtures/ (one sheet per day, columns
 Date | Sports | Time | Category | Events | Venue). To add more days, drop the new
 spreadsheet into that folder and restart the bot. A day with no fixtures yet shows
 "Fixtures will be updated soon".
+The sheets are cumulative, so older ones can be deleted once the new one is in place.
 """
 
 import datetime as _dt
