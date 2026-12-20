@@ -694,9 +694,6 @@ def _ki_route_query(raw_query, session_id):
         if ans:
             return create_api_response(ans, "khelo_india", session_id)
         return {"__route__": "ki_mt"}
-    from bots.ki_fixtures import is_telangana_fixture_query, telangana_fixtures
-    if is_telangana_fixture_query(q):                      # "Telangana schedule" -> today's Telangana matches
-        return create_api_response(telangana_fixtures(q, _ki_lang(session_id, q)), "khelo_india", session_id)
     if is_fixture_query(q):
         ans = fixtures_search(q, _ki_lang(session_id, q))
         if ans:
