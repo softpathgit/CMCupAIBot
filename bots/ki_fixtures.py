@@ -223,3 +223,64 @@ def fixtures_search(query, lang="en"):
             return {"text": T["at_venue"][i].format(v=name) + "\n\n" + T["soon"][i], "buttons": [back]}
         return {"text": T["at_venue"][i].format(v=name) + "\n\n" + T["pick"][i], "buttons": buttons + [back]}
     return None
+
+
+# ---------------------------------------------------------------- "Telangana schedule" -> today's Telangana fixtures
+# Typed "Telangana schedule", "Telangana fixtures today", "తెలంగాణ షెడ్యూల్", "तेलंगाना फिक्स्चर" -> only the
+# matches of TODAY (IST) whose event names Telangana (e.g. "Pool A: Goa vs Telangana").
+# A date in the question ("Telangana fixtures 19 Dec") shows that day instead.
+_TS_STATE = _re.compile(r"telangana|తెలంగాణ|तेलंगाना", _re.I)
+# The event's own name and venue names also say "Telangana": they are not about the state team.
+_TS_NOT_TEAM = _re.compile(r"khelo\s*telangana|ఖేలో\s*తెలంగాణ|खेलो\s*तेलंगाना|telangana\s+sports\s+school"
+                           r"|sports\s+authority\s+of\s+telangana", _re.I)
+_TS_WORDS = FIXTURE_WORDS + ("schedule", "schedules", "today", "games", "events", "timetable", "time table",
+                             "షెడ్యూల్", "ఈరోజు", "ఈ రోజు", "నేటి", "ఆటలు", "కార్యక్రమ",
+                             "शेड्यूल", "कार्यक्रम", "आज", "खेल")
+T["ts_head"] = ("🏆 **Telangana fixtures – {d}**", "🏆 **తెలంగాణ ఫిక్స్చర్స్ – {d}**", "🏆 **तेलंगाना फिक्स्चर – {d}**")
+T["ts_none"] = ("ℹ️ Telangana has no fixtures on {d}.", "ℹ️ {d}న తెలంగాణకు ఫిక్స్చర్స్ లేవు.",
+                "ℹ️ {d} को तेलंगाना का कोई फिक्स्चर नहीं है।")
+T["ts_note"] = ("_Individual events do not list states, so only matches naming Telangana are shown._",
+                "_వ్యక్తిగత ఈవెంట్లలో రాష్ట్రాల పేర్లు ఉండవు, కాబట్టి తెలంగాణ పేరు ఉన్న మ్యాచ్‌లు మాత్రమే చూపబడ్డాయి._",
+                "_व्यक्तिगत स्पर्धाओं में राज्यों के नाम नहीं होते, इसलिए केवल तेलंगाना के नाम वाले मैच दिखाए गए हैं।_")
+T["ts_all"] = ("🗓️ All fixtures that day", "🗓️ ఆ రోజు అన్ని ఫిక్స్చర్స్", "🗓️ उस दिन के सभी फिक्स्चर")
+
+
+def _ist_today():
+    return (_dt.datetime.utcnow() + _dt.timedelta(hours=5, minutes=30)).date()
+
+
+def is_telangana_fixture_query(query):
+    q = _TS_NOT_TEAM.sub(" ", query or "")
+    if not _TS_STATE.search(q):
+        return False
+    ql = q.lower()
+    return any(w in ql for w in _TS_WORDS)
+
+
+def telangana_fixtures(query="", lang="en", today=None):
+    """Today's (IST) fixtures whose event names Telangana, grouped by sport."""
+    from bots.ki_data import find_day, _lang_index
+    i = _lang_index(lang)
+    today = today or _ist_today()
+    day = find_day(query)
+    if not day:
+        day = today.day if (today.year, today.month) == (YEAR, MONTH) else None
+    buttons = []
+    if day and FIRST_DAY <= day <= LAST_DAY:
+        dlabel = _day_label(day, i)
+        buttons.append({"name": T["ts_all"][i], "value": f"ki_fx_d_{day}"})
+    else:
+        dlabel = f"{today.day} {today.strftime('%b')}" if not day else f"{day} {_MON[i]}"
+    buttons += [{"name": T["all_days"][i], "value": "ki_fx"}, {"name": L["back"][i], "value": "bot_kheloindia"}]
+    lines = []
+    for sport, e in (FIXTURES.get(day, {}) if day else {}).items():
+        rows = [r for r in e["rows"] if _TS_STATE.search(r[2])]
+        if not rows:
+            continue
+        lines += ["", f"🏅 **{_sport_name(sport, e['key'], i)}**"] + ([f"🏟️ {e['venue']}"] if e["venue"] else [])
+        for time, cat, event in rows:
+            lines.append(f"• {time + ' – ' if time else ''}{event}" + (f" ({cat})" if cat else ""))
+    if not lines:
+        return {"text": T["ts_none"][i].format(d=dlabel), "buttons": buttons}
+    return {"text": T["ts_head"][i].format(d=dlabel) + "\n" + "\n".join(lines) + "\n\n" + T["ts_note"][i],
+            "buttons": buttons}
